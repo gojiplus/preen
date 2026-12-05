@@ -357,8 +357,11 @@ HTTP 502, 503 and 504 are reported at info as "temporarily unavailable" and
 do not fail `--strict`: they say the server, or a gateway in front of it,
 could not answer at the moment of the check, not that the link is dead.
 github.com returned 503 for repos' own `/blob/` pages on a burst of fleet
-Dependabot PRs while the same links passed on every base branch. HTTP 500
-and every other 4xx/5xx stay findings.
+Dependabot PRs while the same links passed on every base branch. HTTP 400,
+401, 403, 405 and 429 are not reported at all (an API base or an anti-bot
+wall, not a dead page). Other 4xx and 5xx responses, HTTP 500 included, stay
+warnings; like every finding, they fail `--strict` according to the file they
+are in (a README or docs page is critical).
 
 A scan that could not run — no lychee binary, or a timeout — reports that
 fact at info rather than passing silently: no link having been checked is not

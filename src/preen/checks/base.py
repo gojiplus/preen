@@ -1,36 +1,50 @@
 """Base classes for the check framework."""
 
+import os
+import shutil
 import subprocess
-import sysconfig
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
+from importlib import metadata
 from pathlib import Path
 
 
 def bundled_tool(name: str) -> str:
-    """Return the executable for a tool preen depends on.
+    """Return the executable installed with a tool preen depends on.
 
-    preen pins its tools (codespell, deptry, pip-audit, pydoclint) and they
-    install into the interpreter's scripts directory, which is not on PATH
-    when preen runs from its entry point without its environment activated
-    (pipx, a bare venv path). A bare name then finds whatever else is on
-    PATH: Homebrew's codespell 2.4.1 ignored ``codespell:ignore-next-line``
-    and failed preen's own release check, where the bundled 2.4.3 passes.
+    preen pins codespell and pydoclint, and a bare name finds whatever comes
+    first on PATH instead. Run from its entry point without its environment
+    activated (pipx, a bare venv path), preen picked up Homebrew's codespell
+    2.4.1, which ignores ``codespell:ignore-next-line``, and failed its own
+    0.12.0 release check where the bundled 2.4.3 passes.
+
+    The script's location comes from the distribution's own file list, as
+    for jscpd in ``duplicates``: installers put it in the environment's
+    scripts directory, or the user base for ``pip --user``, so no fixed
+    directory is right for all of them.
 
     Args:
-        name: The tool's executable name.
+        name: The distribution's name, which is also its script's name.
 
     Returns:
-        The bundled executable's path when it exists, else ``name`` for a
-        PATH lookup.
+        The installed script when the distribution records an executable one,
+        else whatever PATH resolves for ``name`` (or ``name`` itself).
     """
-    scripts = Path(sysconfig.get_path("scripts"))
-    for candidate in (scripts / name, scripts / f"{name}.exe"):
-        if candidate.is_file():
-            return str(candidate)
-    return name
+    try:
+        files = metadata.distribution(name).files or []
+    except metadata.PackageNotFoundError:
+        files = []
+    for file in files:
+        if file.name in (name, f"{name}.exe") and file.parent.name in (
+            "bin",
+            "Scripts",
+        ):
+            path = Path(str(file.locate())).resolve()
+            if path.is_file() and os.access(path, os.X_OK):
+                return str(path)
+    return shutil.which(name) or name
 
 
 class Severity(Enum):

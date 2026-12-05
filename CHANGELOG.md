@@ -10,11 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- `codespell`, `deps`, `pydoclint` and `audit` run the tool installed with
-  preen rather than the first one on PATH. Run without its environment
-  activated (pipx, a bare venv path), preen picked up Homebrew's codespell
-  2.4.1, which ignores `codespell:ignore-next-line`, and failed its own
-  strict check.
+- `codespell` and `pydoclint` run the copy installed with preen, located
+  from the package's own file list, rather than the first one on PATH; `audit`
+  does the same for a pip-audit installed alongside it. Run without its
+  environment activated (pipx, a bare venv path), preen picked up Homebrew's
+  codespell 2.4.1, which ignores `codespell:ignore-next-line`, and failed its
+  own strict check.
 - `python-floor` compares against 3.13, the floor py-canon's template now
   emits; it still said 3.12. Its sync test with the template had passed only
   against a stale py-canon checkout.
@@ -29,8 +30,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `links`: HTTP 502, 503 and 504 are reported as informational ("temporarily
   unavailable") and no longer fail `preen check --strict`. They say the
   server could not answer at the moment of the check, not that the link is
-  dead. On 2026-11-30 eight fleet Dependabot PRs failed lint on github.com
-  503s for links that pass on their base branches. HTTP 500 still fails (#133).
+  dead, and the check counts as passed when they are all it found. On
+  2026-11-30 eight fleet Dependabot PRs failed lint on github.com 503s for
+  links that pass on their base branches. HTTP 500 is still a finding (#133).
 
 ## [0.11.0] - 2026-11-20
 

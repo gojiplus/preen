@@ -2,7 +2,7 @@
 
 import subprocess
 
-from .base import Check, CheckResult, Fix, Issue, Severity, bundled_tool
+from .base import Check, CheckResult, Fix, Issue, Severity
 
 
 class DepsCheck(Check):
@@ -23,13 +23,13 @@ class DepsCheck(Check):
         issues = []
 
         # Check if deptry is available
-        missing = self.missing_tool([bundled_tool("deptry"), "--version"], "deptry")
+        missing = self.missing_tool(["deptry", "--version"], "deptry")
         if missing is not None:
             return missing
 
         # Run deptry
         result = subprocess.run(
-            [bundled_tool("deptry"), ".", "--json"],
+            ["deptry", ".", "--json"],
             capture_output=True,
             text=True,
             cwd=self.project_dir,
