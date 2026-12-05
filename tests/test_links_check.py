@@ -119,15 +119,50 @@ def test_client_error_flagged_as_warning(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_server_error_flagged(tmp_path: Path, monkeypatch) -> None:
-    notes = tmp_path / "notes.txt"
-    notes.write_text(_url("real-domain-example.test/broken") + "\n")
+    readme = tmp_path / "README.md"
+    readme.write_text(_url("real-domain-example.test/broken") + "\n")
     _stub(
         monkeypatch,
-        _report(notes, _entry(_url("real-domain-example.test/broken"), code=503)),
+        _report(readme, _entry(_url("real-domain-example.test/broken"), code=500)),
     )
     result = LinkCheck(tmp_path).run()
     assert not result.passed
     assert "Server error" in result.issues[0].description
+    assert result.issues[0].impact == Impact.CRITICAL
+
+
+@pytest.mark.parametrize("code", [502, 503, 504])
+def test_transient_server_codes_are_reported_but_do_not_gate(
+    tmp_path: Path, monkeypatch, code: int
+) -> None:
+    # A README link, where any gating finding would be critical: the
+    # 2026-11-30 fleet failures were github.com 503s on README links.
+    readme = tmp_path / "README.md"
+    url = _url("github.com/gojiplus/preen/blob/main/LICENSE")
+    readme.write_text(url + "\n")
+    _stub(monkeypatch, _report(readme, _entry(url, code=code)))
+    (issue,) = LinkCheck(tmp_path).run().issues
+    assert f"HTTP {code}" in issue.description
+    assert issue.severity == Severity.INFO
+    assert issue.impact == Impact.INFORMATIONAL
+
+
+def test_strict_check_passes_on_a_transient_503(tmp_path: Path, monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from preen.cli import app
+
+    readme = tmp_path / "README.md"
+    url = _url("github.com/gojiplus/preen/blob/main/LICENSE")
+    readme.write_text(url + "\n")
+    _stub(monkeypatch, _report(readme, _entry(url, code=503)))
+    monkeypatch.chdir(tmp_path)
+    ok = CliRunner().invoke(app, ["check", "--strict", "--only", "links"])
+    assert ok.exit_code == 0, ok.output
+
+    _stub(monkeypatch, _report(readme, _entry(url, code=500)))
+    failed = CliRunner().invoke(app, ["check", "--strict", "--only", "links"])
+    assert failed.exit_code == 1, failed.output
 
 
 @pytest.mark.parametrize("code", [400, 401, 403, 405, 429])

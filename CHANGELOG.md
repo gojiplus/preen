@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `links`: HTTP 502, 503 and 504 are reported as informational ("temporarily
+  unavailable") and no longer fail `preen check --strict`. They say the
+  server could not answer at the moment of the check, not that the link is
+  dead. On 2026-11-30 eight fleet Dependabot PRs failed lint on github.com
+  503s for links that pass on their base branches. HTTP 500 still fails.
+
 ## [0.11.0] - 2026-11-20
 
 ### Added
