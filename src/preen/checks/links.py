@@ -460,7 +460,8 @@ class LinkCheck(Check):
 
         return CheckResult(
             check=self.name,
-            passed=len(issues) == 0,
+            # Transient 502/503/504 come back as INFO and do not fail the check.
+            passed=all(issue.severity == Severity.INFO for issue in issues),
             issues=issues,
         )
 

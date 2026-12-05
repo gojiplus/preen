@@ -38,7 +38,7 @@ def test_codespell_not_installed(tmp_path: Path, monkeypatch) -> None:
 
 def test_clean_repo_passes(tmp_path: Path, monkeypatch) -> None:
     def fake_run(cmd, **kwargs):
-        if cmd == ["codespell", "--version"]:
+        if cmd[1:] == ["--version"]:
             return _completed(cmd, returncode=0, stdout="codespell 2.4\n")
         return _completed(cmd, returncode=0, stdout="")
 
@@ -54,7 +54,7 @@ def test_misspellings_parsed_into_issues(tmp_path: Path, monkeypatch) -> None:
     output = f"{readme}:1: {_TEH} ==> the\n"
 
     def fake_run(cmd, **kwargs):
-        if cmd == ["codespell", "--version"]:
+        if cmd[1:] == ["--version"]:
             return _completed(cmd, returncode=0, stdout="codespell 2.4\n")
         if "--diff" in cmd:
             return _completed(cmd, returncode=1, stdout="--- diff ---\n")
@@ -81,7 +81,7 @@ def test_misspelling_is_critical_in_every_file(tmp_path: Path, monkeypatch) -> N
     output = f"{misc}:1: {_TEH} ==> the\n"
 
     def fake_run(cmd, **kwargs):
-        if cmd == ["codespell", "--version"]:
+        if cmd[1:] == ["--version"]:
             return _completed(cmd, returncode=0, stdout="codespell 2.4\n")
         if "--diff" in cmd:
             return _completed(cmd, returncode=1, stdout="")
@@ -101,7 +101,7 @@ def test_nonzero_exit_with_stderr_only_parses_as_output(
     output = f"{readme}:1: {_TEH} ==> the\n"
 
     def fake_run(cmd, **kwargs):
-        if cmd == ["codespell", "--version"]:
+        if cmd[1:] == ["--version"]:
             return _completed(cmd, returncode=0, stdout="codespell 2.4\n")
         if "--diff" in cmd:
             return _completed(cmd, returncode=1, stdout="")
@@ -124,7 +124,7 @@ def test_nonzero_exit_truly_no_output_reports_error(
     (tmp_path / "README.md").write_text("ordinary text\n")
 
     def fake_run(cmd, **kwargs):
-        if cmd == ["codespell", "--version"]:
+        if cmd[1:] == ["--version"]:
             return _completed(cmd, returncode=0, stdout="codespell 2.4\n")
         return _completed(cmd, returncode=1, stdout="", stderr="")
 
@@ -225,7 +225,7 @@ def test_candidate_files_are_batched(tmp_path: Path, monkeypatch) -> None:
     calls: list[list[str]] = []
 
     def fake_run(cmd, **kwargs):
-        if cmd == ["codespell", "--version"]:
+        if cmd[1:] == ["--version"]:
             return _completed(cmd, returncode=0, stdout="codespell 2.4\n")
         calls.append(cmd)
         return _completed(cmd, returncode=0)

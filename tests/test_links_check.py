@@ -141,7 +141,9 @@ def test_transient_server_codes_are_reported_but_do_not_gate(
     url = _url("github.com/gojiplus/preen/blob/main/LICENSE")
     readme.write_text(url + "\n")
     _stub(monkeypatch, _report(readme, _entry(url, code=code)))
-    (issue,) = LinkCheck(tmp_path).run().issues
+    result = LinkCheck(tmp_path).run()
+    assert result.passed
+    (issue,) = result.issues
     assert f"HTTP {code}" in issue.description
     assert issue.severity == Severity.INFO
     assert issue.impact == Impact.INFORMATIONAL

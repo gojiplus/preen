@@ -1,11 +1,51 @@
 """Base classes for the check framework."""
 
+import os
 import subprocess
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
+from importlib import metadata
 from pathlib import Path
+
+
+def bundled_tool(name: str) -> str:
+    """Return the executable installed with a tool preen depends on.
+
+    preen pins codespell and pydoclint, and a bare name finds whatever comes
+    first on PATH instead. Run from its entry point without its environment
+    activated (pipx, a bare venv path), preen picked up Homebrew's codespell
+    2.4.1, which ignores ``codespell:ignore-next-line``, and failed its own
+    0.12.0 release check where the bundled 2.4.3 passes.
+
+    The script's location comes from the distribution's own file list, as
+    for jscpd in ``duplicates``: installers put it in the environment's
+    scripts directory, or the user base for ``pip --user``, so no fixed
+    directory is right for all of them.
+
+    Args:
+        name: The distribution's name, which is also its script's name.
+
+    Returns:
+        The installed script when the distribution records an executable one,
+        else ``name`` itself. A bare name lets the subprocess search PATH from
+        the directory it runs in; ``shutil.which`` here would resolve a
+        relative PATH entry against preen's own working directory instead.
+    """
+    try:
+        files = metadata.distribution(name).files or []
+    except metadata.PackageNotFoundError:
+        files = []
+    for file in files:
+        if file.name in (name, f"{name}.exe") and file.parent.name in (
+            "bin",
+            "Scripts",
+        ):
+            path = Path(str(file.locate())).resolve()
+            if path.is_file() and os.access(path, os.X_OK):
+                return str(path)
+    return name
 
 
 class Severity(Enum):

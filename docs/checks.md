@@ -128,9 +128,9 @@ one may have no tests to configure.
 ### `python-floor`
 
 `requires-python` admits nothing older than the floor the fleet standard
-declares, currently 3.12. The whole specifier decides: `>3.10` still admits
-3.10.1 and `~=3.11` admits 3.11, so both are flagged, while `>=3.10,>=3.12`
-has an effective floor of 3.12 and passes.
+declares, currently 3.13. The whole specifier decides: `>3.11` still admits
+3.11.1 and `~=3.12` admits 3.12, so both are flagged, while `>=3.11,>=3.13`
+has an effective floor of 3.13 and passes.
 
 Off by default, deliberately. STANDARD.md had declared `>=3.12` for some time
 while 30 of 51 adopted repos shipped `>=3.11` and every one passed, because no
@@ -352,6 +352,16 @@ hook and the CI link check. Patterns are regexes; write them as TOML literal
 strings. preen runs lychee from the repo root, which is the only place lychee
 looks for that file, and does not scan `lychee.toml` for links. A leftover
 `[tool.preen] link_ignore` fails the check with a pointer to `lychee.toml`.
+
+HTTP 502, 503 and 504 are reported at info as "temporarily unavailable" and
+do not fail `--strict`: they say the server, or a gateway in front of it,
+could not answer at the moment of the check, not that the link is dead.
+github.com returned 503 for repos' own `/blob/` pages on a burst of fleet
+Dependabot PRs while the same links passed on every base branch. HTTP 400,
+401, 403, 405 and 429 are not reported at all (an API base or an anti-bot
+wall, not a dead page). Other 4xx and 5xx responses, HTTP 500 included, stay
+warnings; like every finding, they fail `--strict` according to the file they
+are in (a README or docs page is critical).
 
 A scan that could not run — no lychee binary, or a timeout — reports that
 fact at info rather than passing silently: no link having been checked is not

@@ -4,7 +4,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from .base import Check, CheckResult, Fix, Impact, Issue, Severity
+from .base import Check, CheckResult, Fix, Impact, Issue, Severity, bundled_tool
 
 # Files whose content is prose or code, where a codespell suggestion is safe
 # to apply unattended.
@@ -106,7 +106,7 @@ class CodespellCheck(Check):
         Returns:
             The argv list.
         """
-        cmd = ["codespell"]
+        cmd = [bundled_tool("codespell")]
 
         # codespell auto-discovers setup.cfg/.codespellrc/tox.ini but NOT
         # pyproject.toml -- [tool.codespell] is read only when --toml points
@@ -173,7 +173,7 @@ class CodespellCheck(Check):
 
         # Check if codespell is available
         missing = self.missing_tool(
-            ["codespell", "--version"],
+            [bundled_tool("codespell"), "--version"],
             "codespell",
             explanation=(
                 "codespell is required for spell checking documentation and comments"
