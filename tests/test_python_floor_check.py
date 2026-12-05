@@ -29,18 +29,18 @@ def _repo(tmp_path, requires: str, enforce: bool = True):
 
 
 def test_a_floor_below_the_standard_is_flagged(tmp_path):
-    result = PythonFloorCheck(_repo(tmp_path, ">=3.11")).run()
+    result = PythonFloorCheck(_repo(tmp_path, ">=3.12")).run()
     assert not result.passed
-    assert ">=3.11" in result.issues[0].description
     assert ">=3.12" in result.issues[0].description
+    assert ">=3.13" in result.issues[0].description
 
 
 def test_a_floor_at_the_standard_passes(tmp_path):
-    assert PythonFloorCheck(_repo(tmp_path, ">=3.12")).run().passed
+    assert PythonFloorCheck(_repo(tmp_path, ">=3.13")).run().passed
 
 
 def test_a_floor_above_the_standard_passes(tmp_path):
-    assert PythonFloorCheck(_repo(tmp_path, ">=3.13")).run().passed
+    assert PythonFloorCheck(_repo(tmp_path, ">=3.14")).run().passed
 
 
 def test_it_stays_silent_until_a_repo_opts_in(tmp_path):

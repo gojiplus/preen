@@ -16,7 +16,7 @@ import tomllib
 from pathlib import Path
 
 from ..config import PreenConfig
-from .base import Check, CheckResult, Impact, Issue, Severity
+from .base import Check, CheckResult, Impact, Issue, Severity, bundled_tool
 
 #: No existing subprocess check in this project sets an explicit timeout;
 #: fall back to a generous 120s so a hung network call can't wedge `preen check`.
@@ -356,13 +356,13 @@ class AuditCheck(Check):
         """
         try:
             subprocess.run(
-                ["pip-audit", "--version"],
+                [bundled_tool("pip-audit"), "--version"],
                 capture_output=True,
                 check=True,
                 cwd=self.project_dir,
                 timeout=TIMEOUT_SECONDS,
             )
-            return ["pip-audit"]
+            return [bundled_tool("pip-audit")]
         except (subprocess.SubprocessError, OSError):
             pass
 

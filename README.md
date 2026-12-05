@@ -13,7 +13,7 @@ shared Sphinx configuration. Preen is how repos enter the fleet and stay in
 it: it scaffolds new packages, retrofits existing ones, pulls template
 updates, checks conformance, and cuts tag-driven releases.
 
-preen requires Python >=3.12, matching the floor the fleet standard sets for
+preen requires Python >=3.13, matching the floor the fleet standard sets for
 every repo it checks.
 
 ## Install

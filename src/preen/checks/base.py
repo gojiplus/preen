@@ -1,11 +1,36 @@
 """Base classes for the check framework."""
 
 import subprocess
+import sysconfig
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+
+
+def bundled_tool(name: str) -> str:
+    """Return the executable for a tool preen depends on.
+
+    preen pins its tools (codespell, deptry, pip-audit, pydoclint) and they
+    install into the interpreter's scripts directory, which is not on PATH
+    when preen runs from its entry point without its environment activated
+    (pipx, a bare venv path). A bare name then finds whatever else is on
+    PATH: Homebrew's codespell 2.4.1 ignored ``codespell:ignore-next-line``
+    and failed preen's own release check, where the bundled 2.4.3 passes.
+
+    Args:
+        name: The tool's executable name.
+
+    Returns:
+        The bundled executable's path when it exists, else ``name`` for a
+        PATH lookup.
+    """
+    scripts = Path(sysconfig.get_path("scripts"))
+    for candidate in (scripts / name, scripts / f"{name}.exe"):
+        if candidate.is_file():
+            return str(candidate)
+    return name
 
 
 class Severity(Enum):

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import ClassVar
 
 # from typing import List  # No longer needed with Python 3.12+
-from .base import Check, CheckResult, Impact, Issue, Severity
+from .base import Check, CheckResult, Impact, Issue, Severity, bundled_tool
 
 
 class PydoclintCheck(Check):
@@ -254,7 +254,7 @@ class PydoclintCheck(Check):
 
         # Check if pydoclint is available
         missing = self.missing_tool(
-            ["pydoclint", "--version"],
+            [bundled_tool("pydoclint"), "--version"],
             "pydoclint",
             explanation="pydoclint is required for docstring quality checking",
             impact=Impact.CRITICAL,
@@ -264,7 +264,7 @@ class PydoclintCheck(Check):
 
         # Run pydoclint on the project directory
         # Use --quiet to suppress file scanning output, only show violations
-        cmd = ["pydoclint", "--quiet"]
+        cmd = [bundled_tool("pydoclint"), "--quiet"]
         if self._has_pydoclint_config():
             # Honor the repo's own [tool.pydoclint] (style, exclude, options)
             cmd += ["--config", "pyproject.toml"]

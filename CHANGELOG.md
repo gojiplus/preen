@@ -6,13 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-05
+
+### Fixed
+
+- `codespell`, `deps`, `pydoclint` and `audit` run the tool installed with
+  preen rather than the first one on PATH. Run without its environment
+  activated (pipx, a bare venv path), preen picked up Homebrew's codespell
+  2.4.1, which ignores `codespell:ignore-next-line`, and failed its own
+  strict check.
+- `python-floor` compares against 3.13, the floor py-canon's template now
+  emits; it still said 3.12. Its sync test with the template had passed only
+  against a stale py-canon checkout.
+
 ### Changed
+
+- Requires Python 3.13 or newer, the fleet floor (#129). Python 3.12 is no
+  longer supported.
+- Raised dependency minimums to versions that install on Python 3.13:
+  `rich>=13.8.0`, `PyYAML>=6.0.2`, `copier>=9.6.0` (#131).
 
 - `links`: HTTP 502, 503 and 504 are reported as informational ("temporarily
   unavailable") and no longer fail `preen check --strict`. They say the
   server could not answer at the moment of the check, not that the link is
   dead. On 2026-11-30 eight fleet Dependabot PRs failed lint on github.com
-  503s for links that pass on their base branches. HTTP 500 still fails.
+  503s for links that pass on their base branches. HTTP 500 still fails (#133).
 
 ## [0.11.0] - 2026-11-20
 

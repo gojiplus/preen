@@ -26,7 +26,7 @@ from .base import Check, CheckResult, Impact, Issue, Severity
 #: The floor STANDARD.md declares. Mirrored rather than parsed because the
 #: document is prose; preen's own suite asserts the two agree whenever a
 #: py-canon checkout is available beside this one.
-STANDARD_FLOOR = (3, 12)
+STANDARD_FLOOR = (3, 13)
 
 #: Every minor release an interpreter could plausibly be, oldest first.
 _MINORS = [(2, m) for m in range(8)] + [(3, m) for m in range(40)]
