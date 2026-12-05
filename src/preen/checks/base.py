@@ -1,7 +1,6 @@
 """Base classes for the check framework."""
 
 import os
-import shutil
 import subprocess
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -30,7 +29,9 @@ def bundled_tool(name: str) -> str:
 
     Returns:
         The installed script when the distribution records an executable one,
-        else whatever PATH resolves for ``name`` (or ``name`` itself).
+        else ``name`` itself. A bare name lets the subprocess search PATH from
+        the directory it runs in; ``shutil.which`` here would resolve a
+        relative PATH entry against preen's own working directory instead.
     """
     try:
         files = metadata.distribution(name).files or []
@@ -44,7 +45,7 @@ def bundled_tool(name: str) -> str:
             path = Path(str(file.locate())).resolve()
             if path.is_file() and os.access(path, os.X_OK):
                 return str(path)
-    return shutil.which(name) or name
+    return name
 
 
 class Severity(Enum):

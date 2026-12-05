@@ -63,10 +63,22 @@ def test_the_recorded_script_wins_over_path(tmp_path: Path, monkeypatch) -> None
 @posix_only
 def test_a_non_executable_file_falls_back_to_path(tmp_path: Path, monkeypatch) -> None:
     plain = _script(tmp_path / "env" / "bin" / "codespell", "exit 0", executable=False)
-    on_path = _script(tmp_path / "elsewhere" / "codespell", "exit 0")
     _installed(monkeypatch, plain)
-    _path_first(monkeypatch, tmp_path / "elsewhere")
-    assert bundled_tool("codespell") == str(on_path)
+    assert bundled_tool("codespell") == "codespell"
+
+
+@posix_only
+def test_the_fallback_is_resolved_where_the_tool_runs(
+    tmp_path: Path, monkeypatch
+) -> None:
+    # A relative PATH entry must be searched from the project directory the
+    # tool runs in, not from wherever preen was started.
+    _installed(monkeypatch)
+    caller = tmp_path / "caller"
+    _script(caller / "bin" / "codespell", "exit 0")
+    monkeypatch.chdir(caller)
+    monkeypatch.setenv("PATH", f"bin{os.pathsep}{os.environ['PATH']}")
+    assert bundled_tool("codespell") == "codespell"
 
 
 def test_an_uninstalled_tool_falls_back_to_its_name(monkeypatch) -> None:
