@@ -124,6 +124,11 @@ class LinkCheck(Check):
         {400, 401, 403, 405, 429}
     )
 
+    # Bad gateway, service unavailable, gateway timeout: the server did not
+    # judge the URL at all. 500 stays a finding, because an application that
+    # errors on a page often errors on it every time.
+    TRANSIENT_STATUS_CODES: ClassVar[frozenset[int]] = frozenset({502, 503, 504})
+
     NETWORK_TIMEOUT_SECONDS: ClassVar[int] = 300
 
     @property
@@ -317,6 +322,32 @@ class LinkCheck(Check):
                 explanation=(
                     f"Link returns HTTP {code}, indicating a client error "
                     "(page not found, forbidden, etc.)"
+                ),
+            )
+
+        if code in self.TRANSIENT_STATUS_CODES:
+            # Reported, but informational so --strict does not gate on it.
+            # On 2026-11-30 eight Dependabot PRs across the fleet, opened
+            # together, failed lint on github.com 503s for their own repos'
+            # /blob/ pages, links that pass on each base branch. lychee's
+            # GITHUB_TOKEN fallback does not help: for a public repo URL
+            # with a path it reports
+            # InvalidGithubUrl and keeps the 503 (lychee 0.24.2,
+            # checker/website.rs, check_github).
+            return Issue(
+                check=self.name,
+                severity=Severity.INFO,
+                description=(
+                    f"Link temporarily unavailable: {url} (HTTP {code}); "
+                    "not counted as broken"
+                ),
+                file=rel_path,
+                line=line,
+                impact=Impact.INFORMATIONAL,
+                explanation=(
+                    f"HTTP {code} says the server, or a gateway in front of "
+                    "it, could not answer right now. That describes the "
+                    "moment of the check, not the link."
                 ),
             )
 
