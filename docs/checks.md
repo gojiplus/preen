@@ -132,15 +132,11 @@ declares, currently 3.13. The whole specifier decides: `>3.11` still admits
 3.11.1 and `~=3.12` admits 3.12, so both are flagged, while `>=3.11,>=3.13`
 has an effective floor of 3.13 and passes.
 
-Off by default, deliberately. STANDARD.md had declared `>=3.12` for some time
-while 30 of 51 adopted repos shipped `>=3.11` and every one passed, because no
-check compared the two. Turning it on for everyone at once is how a check gets
-switched off rather than obeyed. Enable it per repo as each one migrates:
-
-```toml
-[tool.preen]
-enforce_python_floor = true
-```
+A floor below the standard is an error, so `preen check --strict` fails on it.
+It runs for every repo. It was opt-in during the migration, and the repos that
+never opted in kept old floors unnoticed: recite/anekanta still declared
+`>=3.10`, so the reusable CI linted it on 3.10. The `enforce_python_floor`
+setting is gone; listing `python-floor` in `skip_checks` is the only opt-out.
 
 ### `metadata`
 

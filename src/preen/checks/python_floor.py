@@ -8,10 +8,10 @@ the `metadata` check tests only that ``requires-python`` is present and has no
 upper bound, and `ci-matrix` reads the floor as an input to validate a matrix
 rather than comparing it to anything.
 
-**Off by default, deliberately.** Turning it on before the fleet has migrated
-would put thirty repos in violation at once, which is how a check gets
-switched off rather than obeyed. Enable it through ``[tool.preen]`` per repo
-as each one moves, and flip the default once the campaign is finished.
+It ran opt-in through the migration, and that left the standard unenforced:
+recite/anekanta still declared ``>=3.10`` at the end of 2026, so the
+reusable CI linted it on 3.10 and every PR failed there. It now runs for
+every repo; ``skip_checks`` is the only way out, and it is visible in review.
 """
 
 import time
@@ -117,12 +117,7 @@ class PythonFloorCheck(Check):
         Returns:
             The result, flagging a floor below the standard's.
         """
-        from ..config import PreenConfig
-
         started = time.time()
-        if not PreenConfig.from_pyproject(self.project_dir).enforce_python_floor:
-            return CheckResult(self.name, True, [], time.time() - started)
-
         pyproject = self.project_dir / "pyproject.toml"
         floor = declared_floor(pyproject)
         want = ".".join(str(p) for p in STANDARD_FLOOR)

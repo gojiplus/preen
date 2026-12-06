@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `python-floor` runs for every repo and fails `--strict` on a floor below
+  3.13. The `enforce_python_floor` setting is removed (an existing entry is
+  ignored). Opt-in left the standard unenforced: recite/anekanta still
+  declared `>=3.10`, and the reusable CI linted it on Python 3.10.
+
 ## [0.12.0] - 2026-12-05
 
 ### Fixed
