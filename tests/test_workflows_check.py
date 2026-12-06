@@ -74,6 +74,7 @@ def test_self_reference_passes(tmp_path: Path) -> None:
     _workflow(
         tmp_path,
         "ci.yml",
+        "on: [push, workflow_dispatch]\n"
         "jobs:\n  ci:\n    uses: ./.github/workflows/reusable-ci.yml\n",
     )
     assert WorkflowsCheck(tmp_path).run().passed
@@ -147,3 +148,43 @@ def test_a_comment_mentioning_dispatch_does_not_count(tmp_path: Path) -> None:
     extra = "  # workflow_dispatch: would go here\n"
     _workflow(tmp_path, "ci.yml", CI_CALLER.format(extra=extra))
     assert not WorkflowsCheck(tmp_path).run().passed
+
+
+def test_an_unrelated_date_value_does_not_crash_the_check(tmp_path: Path) -> None:
+    # safe_load built a date from 2025-02-30 and raised ValueError.
+    body = CI_CALLER.format(extra="  workflow_dispatch:\n") + (
+        "env:\n  TEST_VALUE: 2025-02-30\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    assert WorkflowsCheck(tmp_path).run().passed
+
+
+def test_a_caller_with_no_on_section_is_flagged(tmp_path: Path) -> None:
+    body = (
+        "jobs:\n  ci:\n"
+        "    uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    (issue,) = WorkflowsCheck(tmp_path).run().issues
+    assert "workflow_dispatch" in issue.description
+
+
+def test_an_aliased_uses_counts_as_a_caller(tmp_path: Path) -> None:
+    body = (
+        "on: [push, workflow_dispatch]\njobs:\n  a:\n"
+        "    uses: &canon gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1\n"
+        "  b:\n    uses: *canon\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    assert WorkflowsCheck(tmp_path).run().passed
+
+
+def test_a_commented_out_uses_is_not_a_caller(tmp_path: Path) -> None:
+    body = (
+        "on: [push, workflow_dispatch]\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+        "    # uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1\n"
+        "    steps:\n      - run: pytest\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    (issue,) = WorkflowsCheck(tmp_path).run().issues
+    assert "copy rather than a caller" in issue.description

@@ -158,3 +158,18 @@ def test_a_project_that_is_not_a_table_is_passed_over(tmp_path, project):
     (tmp_path / "pyproject.toml").write_text(f"project = {project}\n")
     assert declared_floor(tmp_path / "pyproject.toml") is None
     assert PythonFloorCheck(tmp_path).run().passed
+
+
+@pytest.mark.parametrize(
+    ("spec", "flagged"), [(">=3.10", True), (">=3.12", True), (">=3.13", False)]
+)
+def test_migration_todo_uses_the_same_floor_as_the_check(tmp_path, spec, flagged):
+    # adopt said "below the fleet standard (>=3.11)" while python-floor failed
+    # CI at 3.13, so a 3.12 repo migrated with no TODO and then went red.
+    from preen.adopt import build_todos
+
+    _repo(tmp_path, spec)
+    todos = [t for t in build_todos(tmp_path, "x") if "requires-python floor" in t]
+    assert bool(todos) is flagged
+    if flagged:
+        assert "(>=3.13)" in todos[0]

@@ -1204,11 +1204,15 @@ def build_todos(repo: Path, package_name: str) -> list[str]:
                 "Old workflows left behind — review and delete: " + ", ".join(stale)
             )
 
+    # Imported here: checks.metadata imports this module.
+    from .checks.python_floor import STANDARD_FLOOR
+
     floor = _requires_python_floor(repo)
-    if floor is not None and floor < (3, 11):
+    if floor is not None and floor < STANDARD_FLOOR:
+        want = ".".join(map(str, STANDARD_FLOOR))
         todos.append(
             f"requires-python floor {floor[0]}.{floor[1]} is below the fleet "
-            "standard (>=3.11); raise it"
+            f"standard (>={want}); raise it"
         )
 
     return todos

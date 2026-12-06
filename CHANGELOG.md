@@ -13,7 +13,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `workflows` flags a `ci.yml` caller with no `workflow_dispatch` trigger.
   The auto-merge sweep dispatches CI after a `GITHUB_TOKEN` merge, which
   triggers nothing by itself; 32 of the 67 FLEET repos lacked the trigger,
-  so their auto-merged Dependabot updates were never tested on main.
+  so their auto-merged Dependabot updates were never tested on main. A
+  caller with no `on:` section is reported the same way.
+
+### Fixed
+
+- `workflows` decides whether a file calls py-canon from its jobs' `uses:`
+  values, parsed without building typed values: a commented-out reference
+  no longer counts, a YAML alias does, and an unrelated value such as
+  `2025-02-30` can no longer crash the check.
+- `preen adopt --release-migration` reports a floor below 3.13, the same
+  threshold `python-floor` enforces; it still said 3.11.
 
 ### Changed
 

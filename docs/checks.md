@@ -34,6 +34,9 @@ A `ci.yml` caller must also declare a `workflow_dispatch` trigger (important).
 The Dependabot auto-merge sweep merges with `GITHUB_TOKEN`, which triggers no
 workflow, and then dispatches `ci.yml` so the new main commit is tested.
 Without the trigger the dispatch fails and main sits on an untested commit.
+A caller with no `on:` section at all is reported the same way. Whether a file
+is a caller is read from its jobs' `uses:` values, so a commented-out
+reference does not count and a YAML alias does.
 
 ### `ci-matrix`
 
@@ -141,14 +144,15 @@ A floor below the standard is an error, so `preen check --strict` fails on it.
 It runs for every repo. It was opt-in during the migration, and the repos that
 never opted in kept old floors unnoticed: recite/anekanta still declared
 `>=3.10`, so the reusable CI linted it on 3.10. The `enforce_python_floor`
-setting is gone; listing `python-floor` in `skip_checks` is the only opt-out.
+setting is gone; listing `python-floor` in `skip_checks` (or passing
+`--skip python-floor`) is the only way to turn it off.
 
 ### `metadata`
 
 Three independent pyproject.toml checks. `build-system`: important if an
 existing table does not use the `uv_build` backend with one requirement in
-the approved series. Newer minimums are accepted within `>=0.12.5,<0.13`;
-the exclusive upper bound must stay at `<0.13`. Package-name normalization
+the approved series. Newer minimums are accepted within `>=0.12.5,<0.14`;
+the exclusive upper bound must stay at `<0.14`. Package-name normalization
 and equivalent version spellings are accepted. Extras, markers, and direct
 URLs are not. `preen adopt --release-migration` applies the template default.
 `requires-python`: important if it has an upper bound (`<`, `<=`, `==`, `===`,

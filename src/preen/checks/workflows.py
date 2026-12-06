@@ -51,6 +51,27 @@ CANON_WORKFLOWS: dict[str, str] = {
 WORKFLOW_DIR = Path(".github/workflows")
 
 
+def load_workflow(text: str) -> dict | None:
+    """Parse a workflow file without constructing typed values.
+
+    BaseLoader keeps every scalar a string, so an unrelated value such as
+    ``2025-02-30`` cannot raise while being turned into a date, and the
+    ``on`` key stays ``"on"`` instead of becoming YAML 1.1's boolean True.
+
+    Args:
+        text: Contents of the workflow file.
+
+    Returns:
+        The document as a mapping, or None where it does not parse or is
+        not a mapping.
+    """
+    try:
+        document = yaml.load(text, Loader=yaml.BaseLoader)  # noqa: S506
+    except yaml.YAMLError:
+        return None
+    return document if isinstance(document, dict) else None
+
+
 def declares_dispatch(text: str) -> bool | None:
     """Report whether a workflow can be started with ``workflow_dispatch``.
 
@@ -58,21 +79,14 @@ def declares_dispatch(text: str) -> bool | None:
         text: Contents of the workflow file.
 
     Returns:
-        Whether its triggers include ``workflow_dispatch``, or None where the
-        file does not parse or declares no triggers at all.
+        Whether its triggers include ``workflow_dispatch`` (False when it
+        has no ``on`` section at all), or None where the file does not
+        parse as a mapping.
     """
-    try:
-        document = yaml.safe_load(text) or {}
-    except yaml.YAMLError:
+    document = load_workflow(text)
+    if document is None:
         return None
-    if not isinstance(document, dict):
-        return None
-    # YAML 1.1 reads a bare `on` key as the boolean True.
-    triggers = document.get("on", document.get(True))
-    if triggers is None:
-        # No trigger block is an invalid workflow, which is not this rule's
-        # finding to make.
-        return None
+    triggers = document.get("on")
     if isinstance(triggers, str):
         return triggers == "workflow_dispatch"
     if isinstance(triggers, (list, dict)):
@@ -86,6 +100,11 @@ class WorkflowsCheck(Check):
     # `uses: gojiplus/py-canon/.github/workflows/<name>@<ref>` is the caller
     # form. `uses: ./.github/workflows/<name>` is py-canon itself, which must
     # run the version on the branch under review rather than the released tag.
+    USES_PATTERNS: ClassVar[tuple[str, ...]] = (
+        r"\S*py-canon/\.github/workflows/{name}@\S+",
+        r"\./\.github/workflows/{name}",
+    )
+    # Fallback for a file that does not parse, where only the text is left.
     CALLER_PATTERNS: ClassVar[tuple[str, ...]] = (
         r"uses:\s*\S*py-canon/\.github/workflows/{name}@",
         r"uses:\s*\./\.github/workflows/{name}",
@@ -112,6 +131,10 @@ class WorkflowsCheck(Check):
     def _references_canon(self, text: str, reusable: str) -> bool:
         """Report whether `text` calls the named reusable workflow.
 
+        A job's ``uses:`` value decides, read from the parsed file, so a
+        commented-out reference does not count and a YAML alias does. A file
+        that does not parse falls back to matching the text.
+
         Args:
             text: Contents of the workflow file.
             reusable: Filename of the reusable workflow it should call.
@@ -120,9 +143,24 @@ class WorkflowsCheck(Check):
             True when the file is a caller rather than a copy.
         """
         stem = re.escape(reusable)
+        document = load_workflow(text)
+        if document is None:
+            return any(
+                re.search(pattern.format(name=stem), text)
+                for pattern in self.CALLER_PATTERNS
+            )
+        jobs = document.get("jobs")
+        if not isinstance(jobs, dict):
+            return False
+        uses = [
+            job["uses"]
+            for job in jobs.values()
+            if isinstance(job, dict) and isinstance(job.get("uses"), str)
+        ]
         return any(
-            re.search(pattern.format(name=stem), text)
-            for pattern in self.CALLER_PATTERNS
+            re.fullmatch(pattern.format(name=stem), value.strip())
+            for pattern in self.USES_PATTERNS
+            for value in uses
         )
 
     def run(self) -> CheckResult:
