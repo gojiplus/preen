@@ -30,6 +30,11 @@ workflows, not materialized copies. Important for each file that exists but
 does not call the matching `gojiplus/py-canon/.github/workflows/reusable-*`
 workflow — a copy stops receiving fleet fixes the moment it is written.
 
+A `ci.yml` caller must also declare a `workflow_dispatch` trigger (important).
+The Dependabot auto-merge sweep merges with `GITHUB_TOKEN`, which triggers no
+workflow, and then dispatches `ci.yml` so the new main commit is tested.
+Without the trigger the dispatch fails and main sits on an untested commit.
+
 ### `ci-matrix`
 
 The Python versions CI actually runs must cover the `requires-python` floor.

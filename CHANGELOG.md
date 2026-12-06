@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `workflows` flags a `ci.yml` caller with no `workflow_dispatch` trigger.
+  The auto-merge sweep dispatches CI after a `GITHUB_TOKEN` merge, which
+  triggers nothing by itself; 32 of the 67 FLEET repos lacked the trigger,
+  so their auto-merged Dependabot updates were never tested on main.
+
 ### Changed
 
 - `python-floor` runs for every repo and fails `--strict` on a floor below
