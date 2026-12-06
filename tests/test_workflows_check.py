@@ -188,3 +188,12 @@ def test_a_commented_out_uses_is_not_a_caller(tmp_path: Path) -> None:
     _workflow(tmp_path, "ci.yml", body)
     (issue,) = WorkflowsCheck(tmp_path).run().issues
     assert "copy rather than a caller" in issue.description
+
+
+def test_a_repo_merely_ending_in_py_canon_is_not_canon(tmp_path: Path) -> None:
+    body = (
+        "on: [push, workflow_dispatch]\njobs:\n  ci:\n"
+        "    uses: example/other-py-canon/.github/workflows/reusable-ci.yml@v1\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    assert not WorkflowsCheck(tmp_path).run().passed

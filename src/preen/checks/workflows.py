@@ -101,7 +101,7 @@ class WorkflowsCheck(Check):
     # form. `uses: ./.github/workflows/<name>` is py-canon itself, which must
     # run the version on the branch under review rather than the released tag.
     USES_PATTERNS: ClassVar[tuple[str, ...]] = (
-        r"\S*py-canon/\.github/workflows/{name}@\S+",
+        r"[\w.-]+/py-canon/\.github/workflows/{name}@\S+",
         r"\./\.github/workflows/{name}",
     )
     # Fallback for a file that does not parse, where only the text is left.
