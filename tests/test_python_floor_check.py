@@ -1,9 +1,8 @@
-"""The Python floor check, and why it is off by default.
+"""The Python floor check.
 
 STANDARD.md declared >=3.12 while 30 of 51 adopted repos shipped >=3.11 and
-every one passed, because no check read the declared floor. This closes that,
-but enabling it before the fleet migrates would put thirty repos in violation
-at once, which is how a check gets switched off rather than obeyed.
+every one passed, because no check read the declared floor. An opt-in switch
+then left it unenforced for the repos that never opted in, so it runs for all.
 """
 
 import pathlib
@@ -12,6 +11,7 @@ import textwrap
 
 import pytest
 
+from preen.checks.base import Severity
 from preen.checks.python_floor import (
     STANDARD_FLOOR,
     PythonFloorCheck,
@@ -19,11 +19,10 @@ from preen.checks.python_floor import (
 )
 
 
-def _repo(tmp_path, requires: str, enforce: bool = True):
-    extra = "\n[tool.preen]\nenforce_python_floor = true\n" if enforce else ""
+def _repo(tmp_path, requires: str, preen: str = ""):
     (tmp_path / "pyproject.toml").write_text(
         textwrap.dedent(f'[project]\nname = "x"\nrequires-python = "{requires}"\n')
-        + extra
+        + preen
     )
     return tmp_path
 
@@ -43,10 +42,25 @@ def test_a_floor_above_the_standard_passes(tmp_path):
     assert PythonFloorCheck(_repo(tmp_path, ">=3.14")).run().passed
 
 
-def test_it_stays_silent_until_a_repo_opts_in(tmp_path):
-    # 30 repos are below the floor today. Failing them all at once is how a
-    # check gets disabled rather than obeyed.
-    assert PythonFloorCheck(_repo(tmp_path, ">=3.11", enforce=False)).run().passed
+def test_the_retired_opt_out_no_longer_silences_it(tmp_path):
+    # enforce_python_floor = false once kept a repo out; anekanta sat at
+    # >=3.10 behind that default. The key is now ignored like any unknown one.
+    repo = _repo(tmp_path, ">=3.10", "[tool.preen]\nenforce_python_floor = false\n")
+    result = PythonFloorCheck(repo).run()
+    assert not result.passed
+    assert result.issues[0].severity is Severity.ERROR
+
+
+def test_strict_cli_fails_on_a_low_floor(tmp_path):
+    from typer.testing import CliRunner
+
+    from preen.cli import app
+
+    _repo(tmp_path, ">=3.10")
+    result = CliRunner().invoke(
+        app, ["check", str(tmp_path), "--only", "python-floor", "--strict"]
+    )
+    assert result.exit_code == 1, result.output
 
 
 @pytest.mark.parametrize(
@@ -141,8 +155,22 @@ def test_patch_level_bounds_still_place_the_floor(tmp_path, spec, expected):
 @pytest.mark.parametrize("project", ["123", '"invalid"'])
 def test_a_project_that_is_not_a_table_is_passed_over(tmp_path, project):
     # The metadata check's business; this one must not crash on it.
-    (tmp_path / "pyproject.toml").write_text(
-        f"project = {project}\n[tool.preen]\nenforce_python_floor = true\n"
-    )
+    (tmp_path / "pyproject.toml").write_text(f"project = {project}\n")
     assert declared_floor(tmp_path / "pyproject.toml") is None
     assert PythonFloorCheck(tmp_path).run().passed
+
+
+@pytest.mark.parametrize(
+    ("spec", "flagged"),
+    [(">=3.10", True), (">=3.12", True), (">=3.13", False), (">=3.12,!=3.12.*", False)],
+)
+def test_migration_todo_uses_the_same_floor_as_the_check(tmp_path, spec, flagged):
+    # adopt said "below the fleet standard (>=3.11)" while python-floor failed
+    # CI at 3.13, so a 3.12 repo migrated with no TODO and then went red.
+    from preen.adopt import build_todos
+
+    _repo(tmp_path, spec)
+    todos = [t for t in build_todos(tmp_path, "x") if "requires-python floor" in t]
+    assert bool(todos) is flagged
+    if flagged:
+        assert "(>=3.13)" in todos[0]

@@ -30,6 +30,14 @@ workflows, not materialized copies. Important for each file that exists but
 does not call the matching `gojiplus/py-canon/.github/workflows/reusable-*`
 workflow — a copy stops receiving fleet fixes the moment it is written.
 
+A `ci.yml` caller must also declare a `workflow_dispatch` trigger (important).
+The Dependabot auto-merge sweep merges with `GITHUB_TOKEN`, which triggers no
+workflow, and then dispatches `ci.yml` so the new main commit is tested.
+Without the trigger the dispatch fails and main sits on an untested commit.
+A caller with no `on:` section at all is reported the same way. Whether a file
+is a caller is read from its jobs' `uses:` values, so a commented-out
+reference does not count and a YAML alias does.
+
 ### `ci-matrix`
 
 The Python versions CI actually runs must cover the `requires-python` floor.
@@ -132,22 +140,19 @@ declares, currently 3.13. The whole specifier decides: `>3.11` still admits
 3.11.1 and `~=3.12` admits 3.12, so both are flagged, while `>=3.11,>=3.13`
 has an effective floor of 3.13 and passes.
 
-Off by default, deliberately. STANDARD.md had declared `>=3.12` for some time
-while 30 of 51 adopted repos shipped `>=3.11` and every one passed, because no
-check compared the two. Turning it on for everyone at once is how a check gets
-switched off rather than obeyed. Enable it per repo as each one migrates:
-
-```toml
-[tool.preen]
-enforce_python_floor = true
-```
+A floor below the standard is an error, so `preen check --strict` fails on it.
+It runs for every repo. It was opt-in during the migration, and the repos that
+never opted in kept old floors unnoticed: recite/anekanta still declared
+`>=3.10`, so the reusable CI linted it on 3.10. The `enforce_python_floor`
+setting is gone; listing `python-floor` in `skip_checks` (or passing
+`--skip python-floor`) is the only way to turn it off.
 
 ### `metadata`
 
 Three independent pyproject.toml checks. `build-system`: important if an
 existing table does not use the `uv_build` backend with one requirement in
-the approved series. Newer minimums are accepted within `>=0.12.5,<0.13`;
-the exclusive upper bound must stay at `<0.13`. Package-name normalization
+the approved series. Newer minimums are accepted within `>=0.12.5,<0.14`;
+the exclusive upper bound must stay at `<0.14`. Package-name normalization
 and equivalent version spellings are accepted. Extras, markers, and direct
 URLs are not. `preen adopt --release-migration` applies the template default.
 `requires-python`: important if it has an upper bound (`<`, `<=`, `==`, `===`,

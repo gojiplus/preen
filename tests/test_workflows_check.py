@@ -74,6 +74,7 @@ def test_self_reference_passes(tmp_path: Path) -> None:
     _workflow(
         tmp_path,
         "ci.yml",
+        "on: [push, workflow_dispatch]\n"
         "jobs:\n  ci:\n    uses: ./.github/workflows/reusable-ci.yml\n",
     )
     assert WorkflowsCheck(tmp_path).run().passed
@@ -94,3 +95,105 @@ def test_a_repos_own_extra_workflow_is_none_of_our_business(tmp_path: Path) -> N
 def test_can_fix_false(tmp_path: Path) -> None:
     """A copy may be deliberate; replacing CI is not a lint fix."""
     assert WorkflowsCheck(tmp_path).can_fix() is False
+
+
+CI_CALLER = """\
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+{extra}jobs:
+  ci:
+    uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1
+"""
+
+
+def test_a_ci_caller_without_dispatch_is_flagged(tmp_path: Path) -> None:
+    # 32 of 67 FLEET repos: every auto-merge left main untested.
+    _workflow(tmp_path, "ci.yml", CI_CALLER.format(extra=""))
+    result = WorkflowsCheck(tmp_path).run()
+    assert not result.passed
+    (issue,) = result.issues
+    assert "workflow_dispatch" in issue.description
+    assert issue.impact is Impact.IMPORTANT
+
+
+def test_a_ci_caller_with_dispatch_passes(tmp_path: Path) -> None:
+    _workflow(tmp_path, "ci.yml", CI_CALLER.format(extra="  workflow_dispatch:\n"))
+    assert WorkflowsCheck(tmp_path).run().passed
+
+
+def test_dispatch_in_list_form_counts(tmp_path: Path) -> None:
+    body = (
+        "name: CI\non: [push, pull_request, workflow_dispatch]\njobs:\n  ci:\n"
+        "    uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    assert WorkflowsCheck(tmp_path).run().passed
+
+
+def test_only_ci_needs_dispatch(tmp_path: Path) -> None:
+    # The sweep dispatches ci.yml alone; docs.yml need not be dispatchable.
+    body = (
+        "name: Docs\non:\n  push:\njobs:\n  docs:\n"
+        "    uses: gojiplus/py-canon/.github/workflows/reusable-docs.yml@v1\n"
+    )
+    _workflow(tmp_path, "docs.yml", body)
+    assert WorkflowsCheck(tmp_path).run().passed
+
+
+def test_a_comment_mentioning_dispatch_does_not_count(tmp_path: Path) -> None:
+    # Parsed, not grepped: the template's comment names the trigger.
+    extra = "  # workflow_dispatch: would go here\n"
+    _workflow(tmp_path, "ci.yml", CI_CALLER.format(extra=extra))
+    assert not WorkflowsCheck(tmp_path).run().passed
+
+
+def test_an_unrelated_date_value_does_not_crash_the_check(tmp_path: Path) -> None:
+    # safe_load built a date from 2025-02-30 and raised ValueError.
+    body = CI_CALLER.format(extra="  workflow_dispatch:\n") + (
+        "env:\n  TEST_VALUE: 2025-02-30\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    assert WorkflowsCheck(tmp_path).run().passed
+
+
+def test_a_caller_with_no_on_section_is_flagged(tmp_path: Path) -> None:
+    body = (
+        "jobs:\n  ci:\n"
+        "    uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    (issue,) = WorkflowsCheck(tmp_path).run().issues
+    assert "workflow_dispatch" in issue.description
+
+
+def test_an_aliased_uses_counts_as_a_caller(tmp_path: Path) -> None:
+    body = (
+        "on: [push, workflow_dispatch]\njobs:\n  a:\n"
+        "    uses: &canon gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1\n"
+        "  b:\n    uses: *canon\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    assert WorkflowsCheck(tmp_path).run().passed
+
+
+def test_a_commented_out_uses_is_not_a_caller(tmp_path: Path) -> None:
+    body = (
+        "on: [push, workflow_dispatch]\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+        "    # uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@v1\n"
+        "    steps:\n      - run: pytest\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    (issue,) = WorkflowsCheck(tmp_path).run().issues
+    assert "copy rather than a caller" in issue.description
+
+
+def test_a_repo_merely_ending_in_py_canon_is_not_canon(tmp_path: Path) -> None:
+    body = (
+        "on: [push, workflow_dispatch]\njobs:\n  ci:\n"
+        "    uses: example/other-py-canon/.github/workflows/reusable-ci.yml@v1\n"
+    )
+    _workflow(tmp_path, "ci.yml", body)
+    assert not WorkflowsCheck(tmp_path).run().passed

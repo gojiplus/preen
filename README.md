@@ -115,7 +115,7 @@ skips),
 matrix covering the requires-python floor), `structure`, `runtime-assets`
 (schema-bearing data formats, pinned Hugging Face revisions), `files`
 (README and `.gitignore` exist), `precommit` (`.pre-commit-config.yaml`
-exists and parses), `pytest-config` (pytest settings the standard requires), `examples` (documented examples still name symbols the package defines), `python-floor` (requires-python meets the floor the standard declares; off until the fleet migration lands), `version` (hardcoded version strings), `license` (PEP
+exists and parses), `pytest-config` (pytest settings the standard requires), `examples` (documented examples still name symbols the package defines), `python-floor` (requires-python meets the floor the standard declares; runs for every repo), `version` (hardcoded version strings), `license` (PEP
 639 license metadata), `links`, `metadata` (build backend, requires-python
 upper bound, PEP 561 `py.typed`), `pydoclint`, `pyright`, and `codespell`
 (typos and British spellings; the standard is US English).
@@ -152,7 +152,6 @@ tests_at_root = true     # expect tests/ at the repo root (default: true)
 examples_at_root = true  # expect examples/ at the repo root (default: true)
 skip_checks = ["links"]  # checks to skip by default
 run_doctests = false     # execute `>>>` examples too (default: false)
-enforce_python_floor = false  # gate on the standard's Python floor
 
 # Advisory ids `audit` should report but not fail on, for the case where no
 # fixed release exists yet. Still shown as info so the exception stays visible.

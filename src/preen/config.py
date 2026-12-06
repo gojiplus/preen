@@ -24,12 +24,6 @@ class PreenConfig:
     # exist; this adds execution for repos whose examples are self-contained.
     run_doctests: bool = False
 
-    # Compare requires-python against the floor STANDARD.md declares. Off
-    # until the fleet migration lands: enabling it today would put 30 repos in
-    # violation at once, which is how a check gets switched off rather than
-    # obeyed.
-    enforce_python_floor: bool = False
-
     # Advisory ids the `audit` check should not fail on. For the case where
     # the fix does not exist yet: themains/piedomains locks nltk 3.10.3, the
     # current release, which GHSA-8mgp-746c-j5xp names with no patched
