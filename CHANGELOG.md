@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A `silenced-args` check: an underscored parameter the function never reads.
+  ruff exempts a leading underscore from its unused-argument rules, so lint
+  cleanups have used it to clear warnings without asking why. One renamed a
+  trend fit's `time_col` and left it fitting against row position, 70 times
+  off on survey data; another renamed a click command's `data_path`, so every
+  call raised `TypeError`. Mark a deliberate one `# preen: allow-unused-arg`.
+
 ## [0.13.0] - 2026-12-06
 
 ### Added

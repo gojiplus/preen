@@ -66,7 +66,7 @@ def _positional_names(node: FuncDef) -> list[str]:
     return [a.arg for a in node.args.posonlyargs + node.args.args]
 
 
-def _allowed_lines(source: str) -> set[int]:
+def _allowed_lines(source: str, marker: str = ALLOW_COMMENT) -> set[int]:
     """Find the lines a suppression comment covers.
 
     A marker on a code line covers that line. A marker on a comment line
@@ -78,6 +78,7 @@ def _allowed_lines(source: str) -> set[int]:
 
     Args:
         source: File contents.
+        marker: The suppression comment to look for.
 
     Returns:
         1-based line numbers within reach of an allow comment.
@@ -85,7 +86,7 @@ def _allowed_lines(source: str) -> set[int]:
     lines = source.splitlines()
     covered: set[int] = set()
     for i, line in enumerate(lines, start=1):
-        if ALLOW_COMMENT not in line:
+        if marker not in line:
             continue
         if not line.lstrip().startswith("#"):
             covered.add(i)

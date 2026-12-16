@@ -107,6 +107,7 @@ reusable workflows, not stale copies), `ruff`, `tests`, `citation`,
 `changelog` (Keep a Changelog structure), `deps` (deptry), `deptree`
 (circular imports), `depgroups` (PEP 735 dependency-groups usage),
 `dropped-args` (a parameter a caller accepts but never forwards),
+`silenced-args` (an unused parameter hidden from ruff by a leading underscore),
 `removed-tests` (tests deleted since the merge base without a `Removed-test:`
 trailer), `skip-on-error` (a broad `except` in a test that turns failures into
 skips),

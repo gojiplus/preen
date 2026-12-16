@@ -318,6 +318,27 @@ default, and only the author knows which. Mark a deliberate one with `# preen:
 allow-dropped-arg` on the call or in the comment block directly above it; the
 marker may open a rationale that runs to several lines.
 
+### `silenced-args`
+
+An underscored parameter the function never reads. ruff's `ARG` rules exempt
+any name matching `dummy-variable-rgx`, which by default admits a leading
+underscore, so renaming `time_col` to `_time_col` is the cheapest way to clear
+an unused-argument warning, and it clears it without asking why the argument
+is unused. Important, because both cases that prompted the check came from
+lint cleanups: a trend fit that kept fitting against row position after its
+time column was renamed `_time_col`, and a click command whose `data_path`
+became `_data_path`, which click cannot match, so every call raised
+`TypeError`.
+
+A bare `_` or `__` is exempt, as are interface stubs (a body of only `...`,
+`pass`, a docstring or `raise NotImplementedError`), abstract methods,
+overloads, dunder methods such as `__exit__`, and anything under `tests/`,
+where the standard turns `ARG` off. Mark a callback that must accept an
+argument it does not need `# preen: allow-unused-arg` on the `def` line or in
+the comment block directly above it, with the reason. Values assigned to `_`
+are not checked: `_ = f()` is often a deliberate discard, and only the call's
+side effects tell the difference.
+
 ### `audit`
 
 Known vulnerabilities in locked dependencies, via `pip-audit` over a `uv

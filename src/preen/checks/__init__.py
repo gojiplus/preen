@@ -29,6 +29,7 @@ from .removed_tests import RemovedTestsCheck
 from .ruff import RuffCheck
 from .runner import run_checks
 from .runtime_assets import RuntimeAssetsCheck
+from .silenced_args import SilencedArgsCheck
 from .skip_on_error import SkipOnErrorCheck
 from .structure import StructureCheck
 from .template import TemplateCheck
@@ -48,6 +49,7 @@ ALL_CHECKS: list[type[Check]] = [
     DeptreeCheck,
     DepgroupsCheck,
     DroppedArgsCheck,
+    SilencedArgsCheck,
     DuplicateCodeCheck,
     AuditCheck,
     CIMatrixCheck,
