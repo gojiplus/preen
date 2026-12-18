@@ -1,6 +1,6 @@
 [project]
 name = "preen"
-description = "Conformance and adoption CLI for the py-canon fleet standard"
+description = "Python package CLI: scaffold, check and fix packages against a shared standard, and cut releases"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -9,6 +9,7 @@ requires-python = ">=3.13"
 version = "0.13.0"
 keywords = ["packaging", "release", "conformance", "copier", "cli", "python"]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Topic :: Software Development :: Build Tools",
@@ -48,6 +49,7 @@ Homepage = "https://github.com/gojiplus/preen"
 Documentation = "https://gojiplus.github.io/preen/"
 Repository = "https://github.com/gojiplus/preen"
 "Bug Tracker" = "https://github.com/gojiplus/preen/issues"
+Changelog = "https://github.com/gojiplus/preen/blob/main/CHANGELOG.md"
 
 [project.scripts]
 preen = "preen.cli:run"
