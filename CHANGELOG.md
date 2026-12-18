@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `discoverability` flags a package PyPI search cannot find by its task: no
+  `description`, fewer than 3 `keywords`, no `Topic ::` classifier, or no
+  Documentation or Issues link under a well-known label. PyPI ranks a search
+  on the summary, keywords and README, and filters by classifier; 10 of 48
+  fleet packages on PyPI had fewer than 5 keywords and several had no Topic.
+
 ## [0.13.0] - 2026-12-06
 
 ### Added

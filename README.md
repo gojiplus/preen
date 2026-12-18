@@ -117,7 +117,8 @@ matrix covering the requires-python floor), `structure`, `runtime-assets`
 (README and `.gitignore` exist), `precommit` (`.pre-commit-config.yaml`
 exists and parses), `pytest-config` (pytest settings the standard requires), `examples` (documented examples still name symbols the package defines), `python-floor` (requires-python meets the floor the standard declares; runs for every repo), `version` (hardcoded version strings), `license` (PEP
 639 license metadata), `links`, `metadata` (build backend, requires-python
-upper bound, PEP 561 `py.typed`), `pydoclint`, `pyright`, and `codespell`
+upper bound, PEP 561 `py.typed`), `discoverability` (the summary, keywords,
+Topic classifier and links PyPI search reads), `pydoclint`, `pyright`, and `codespell`
 (typos and British spellings; the standard is US English).
 
 Issues carry an impact level: **critical** blocks release, **important** can
