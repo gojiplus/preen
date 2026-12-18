@@ -90,7 +90,13 @@ class DiscoverabilityCheck(Check):
                 )
             )
         labels = {_normalize(label) for label in project.get("urls", {})}
-        for label, aliases in _WELL_KNOWN.items():
+        # A package with no docs has no Documentation link to give.
+        wanted = (
+            _WELL_KNOWN
+            if (self.project_dir / "docs").is_dir()
+            else {"Issues": _WELL_KNOWN["Issues"]}
+        )
+        for label, aliases in wanted.items():
             if not labels & aliases:
                 issues.append(
                     self._issue(
