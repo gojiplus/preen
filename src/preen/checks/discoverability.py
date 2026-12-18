@@ -6,7 +6,6 @@ README, and offers classifiers as filters (``SEARCH_BOOSTS`` and
 package with no keywords and no Topic classifier is found only by its name.
 """
 
-import re
 import string
 import tomllib
 from pathlib import Path
@@ -33,11 +32,12 @@ _WELL_KNOWN = {
 }
 
 
-_PUNCTUATION_AND_SPACE = re.compile(f"[{re.escape(string.punctuation)}\\s]")
+# The spec's own implementation: ASCII punctuation and whitespace only.
+_DROP = str.maketrans("", "", string.punctuation + string.whitespace)
 
 
 def _normalize(label: str) -> str:
-    return _PUNCTUATION_AND_SPACE.sub("", label).lower()
+    return label.translate(_DROP).lower()
 
 
 def _strings(value: object) -> list[str]:

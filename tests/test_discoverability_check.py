@@ -129,17 +129,47 @@ def test_blank_values_supply_nothing(
 
 
 @pytest.mark.parametrize(
-    "field",
-    ["keywords = 1", "classifiers = [1]", "urls = 1", "description = 1"],
+    ("old", "new", "finding"),
+    [
+        (
+            'keywords = ["names", "deduplication", "data cleaning"]',
+            "keywords = 1",
+            "declares 0 keywords",
+        ),
+        (
+            'classifiers = ["Topic :: Text Processing"]',
+            "classifiers = [1]",
+            "no Topic",
+        ),
+        (
+            'description = "Clean messy lists of names"',
+            "description = 1",
+            "no description",
+        ),
+    ],
 )
 def test_wrongly_typed_fields_are_reported_not_raised(
-    tmp_path: Path, field: str
+    tmp_path: Path, old: str, new: str, finding: str
 ) -> None:
-    name = field.split(" ")[0]
-    lines = [
-        line
-        for line in COMPLETE.split("[project.urls]")[0].splitlines()
-        if not line.startswith(f"{name} =")
+    assert old in COMPLETE
+    issues = _run(tmp_path, COMPLETE.replace(old, new)).issues
+    assert len(issues) == 1
+    assert finding in issues[0].description
+
+
+def test_wrongly_typed_urls_are_reported_not_raised(tmp_path: Path) -> None:
+    head = COMPLETE.split("[project.urls]")[0]
+    issues = _run(tmp_path, head + "urls = 1\n").issues
+    assert sorted(i.description for i in issues) == [
+        "[project.urls] has no Documentation link",
+        "[project.urls] has no Issues link",
     ]
-    result = _run(tmp_path, "\n".join([*lines, field, ""]))
-    assert not result.passed
+
+
+def test_unicode_whitespace_is_not_dropped_from_labels(tmp_path: Path) -> None:
+    # The spec strips ASCII whitespace only, so a no-break space keeps the
+    # label from matching "bugtracker".
+    text = COMPLETE.replace('"Bug Tracker"', '"Bug\u00a0Tracker"')
+    assert [i.description for i in _run(tmp_path, text).issues] == [
+        "[project.urls] has no Issues link"
+    ]
