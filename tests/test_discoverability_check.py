@@ -20,8 +20,10 @@ docs = "https://o.github.io/pkg/"
 """
 
 
-def _run(tmp_path: Path, text: str):
+def _run(tmp_path: Path, text: str, *, docs: bool = True):
     (tmp_path / "pyproject.toml").write_text(text)
+    if docs:
+        (tmp_path / "docs").mkdir(exist_ok=True)
     return DiscoverabilityCheck(tmp_path).run()
 
 
@@ -58,6 +60,13 @@ def test_each_gap_is_reported(tmp_path: Path, old: str, new: str, finding: str) 
     assert [i.description for i in result.issues if finding in i.description]
     assert len(result.issues) == 1
     assert result.issues[0].severity.value == "warning"
+
+
+def test_documentation_link_is_asked_for_only_when_there_are_docs(
+    tmp_path: Path,
+) -> None:
+    text = COMPLETE.replace('docs = "https://o.github.io/pkg/"\n', "")
+    assert _run(tmp_path, text, docs=False).passed
 
 
 def test_bare_project_reports_every_gap(tmp_path: Path) -> None:
