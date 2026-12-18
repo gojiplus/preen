@@ -77,3 +77,69 @@ def test_bare_project_reports_every_gap(tmp_path: Path) -> None:
 def test_no_project_table_is_not_its_concern(tmp_path: Path) -> None:
     assert _run(tmp_path, "[tool.ruff]\nline-length = 88\n").passed
     assert DiscoverabilityCheck(tmp_path / "missing").run().passed
+
+
+@pytest.mark.parametrize(
+    "label",
+    ["Bug/Tracker", "Issue Tracker", "bug_tracker", "BUGS", "Issues!"],
+)
+def test_issues_labels_normalize_as_the_packaging_spec_says(
+    tmp_path: Path, label: str
+) -> None:
+    # The spec removes all ASCII punctuation and whitespace, then lowercases.
+    text = COMPLETE.replace('"Bug Tracker"', f'"{label}"')
+    assert _run(tmp_path, text).passed
+
+
+def test_an_unofficial_issues_label_is_not_accepted(tmp_path: Path) -> None:
+    text = COMPLETE.replace('"Bug Tracker"', '"Bug Reports"')
+    assert [i.description for i in _run(tmp_path, text).issues] == [
+        "[project.urls] has no Issues link"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "finding"),
+    [
+        (
+            '"Bug Tracker" = "https://example.com/pkg/issues"',
+            '"Bug Tracker" = ""',
+            "no Issues",
+        ),
+        ('docs = "https://example.com/pkg/"', 'docs = " "', "no Documentation"),
+        (
+            'keywords = ["names", "deduplication", "data cleaning"]',
+            'keywords = ["names", "", " "]',
+            "declares 1 keywords",
+        ),
+        (
+            'keywords = ["names", "deduplication", "data cleaning"]',
+            'keywords = "names"',
+            "declares 0 keywords",
+        ),
+    ],
+)
+def test_blank_values_supply_nothing(
+    tmp_path: Path, old: str, new: str, finding: str
+) -> None:
+    assert old in COMPLETE
+    issues = _run(tmp_path, COMPLETE.replace(old, new)).issues
+    assert [i.description for i in issues if finding in i.description]
+    assert len(issues) == 1
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["keywords = 1", "classifiers = [1]", "urls = 1", "description = 1"],
+)
+def test_wrongly_typed_fields_are_reported_not_raised(
+    tmp_path: Path, field: str
+) -> None:
+    name = field.split(" ")[0]
+    lines = [
+        line
+        for line in COMPLETE.split("[project.urls]")[0].splitlines()
+        if not line.startswith(f"{name} =")
+    ]
+    result = _run(tmp_path, "\n".join([*lines, field, ""]))
+    assert not result.passed

@@ -7,6 +7,7 @@ package with no keywords and no Topic classifier is found only by its name.
 """
 
 import re
+import string
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -17,8 +18,8 @@ from .base import Check, CheckResult, Impact, Issue, Severity
 MIN_KEYWORDS = 3
 
 # Well-known project URL labels and their aliases, from the packaging spec
-# "Well-known Project URLs in Metadata". PyPI matches labels after removing
-# case, spaces, hyphens, underscores and dots.
+# "Well-known Project URLs in Metadata", which normalizes a label by removing
+# all ASCII punctuation and whitespace, then lowercasing it.
 _WELL_KNOWN = {
     "Documentation": {"documentation", "docs"},
     "Issues": {
@@ -28,13 +29,26 @@ _WELL_KNOWN = {
         "tracker",
         "issuetracker",
         "bugtracker",
-        "bugreports",
     },
 }
 
 
+_PUNCTUATION_AND_SPACE = re.compile(f"[{re.escape(string.punctuation)}\\s]")
+
+
 def _normalize(label: str) -> str:
-    return re.sub(r"[\s_.-]", "", label.lower())
+    return _PUNCTUATION_AND_SPACE.sub("", label).lower()
+
+
+def _strings(value: object) -> list[str]:
+    """Return the non-blank strings of a TOML array; anything else gives none.
+
+    A wrongly typed field is the metadata check's finding (validate-pyproject);
+    here it simply supplies nothing.
+    """
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, str) and item.strip()]
 
 
 class DiscoverabilityCheck(Check):
@@ -62,7 +76,8 @@ class DiscoverabilityCheck(Check):
             return CheckResult(check=self.name, passed=True, issues=[])
 
         issues: list[Issue] = []
-        if not str(project.get("description", "")).strip():
+        description = project.get("description")
+        if not (isinstance(description, str) and description.strip()):
             issues.append(
                 self._issue(
                     "pyproject.toml has no description",
@@ -70,7 +85,7 @@ class DiscoverabilityCheck(Check):
                     "results, and PyPI weights it like the README.",
                 )
             )
-        keywords = project.get("keywords", [])
+        keywords = _strings(project.get("keywords"))
         if len(keywords) < MIN_KEYWORDS:
             issues.append(
                 self._issue(
@@ -80,7 +95,7 @@ class DiscoverabilityCheck(Check):
                     "words someone looking for the task would type.",
                 )
             )
-        classifiers = project.get("classifiers", [])
+        classifiers = _strings(project.get("classifiers"))
         if not any(c.startswith("Topic ::") for c in classifiers):
             issues.append(
                 self._issue(
@@ -89,7 +104,12 @@ class DiscoverabilityCheck(Check):
                     "without a Topic classifier is missing from every list.",
                 )
             )
-        labels = {_normalize(label) for label in project.get("urls", {})}
+        urls = project.get("urls")
+        labels = {
+            _normalize(label)
+            for label, url in (urls.items() if isinstance(urls, dict) else ())
+            if isinstance(url, str) and url.strip()
+        }
         # A package with no docs has no Documentation link to give.
         wanted = (
             _WELL_KNOWN
