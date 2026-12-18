@@ -152,14 +152,18 @@ def test_wrongly_typed_fields_are_reported_not_raised(
     tmp_path: Path, old: str, new: str, finding: str
 ) -> None:
     assert old in COMPLETE
-    issues = _run(tmp_path, COMPLETE.replace(old, new)).issues
+    result = _run(tmp_path, COMPLETE.replace(old, new))
+    assert not result.passed
+    issues = result.issues
     assert len(issues) == 1
     assert finding in issues[0].description
 
 
 def test_wrongly_typed_urls_are_reported_not_raised(tmp_path: Path) -> None:
     head = COMPLETE.split("[project.urls]")[0]
-    issues = _run(tmp_path, head + "urls = 1\n").issues
+    result = _run(tmp_path, head + "urls = 1\n")
+    assert not result.passed
+    issues = result.issues
     assert sorted(i.description for i in issues) == [
         "[project.urls] has no Documentation link",
         "[project.urls] has no Issues link",
