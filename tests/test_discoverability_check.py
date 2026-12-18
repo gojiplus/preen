@@ -15,8 +15,8 @@ keywords = ["names", "deduplication", "data cleaning"]
 classifiers = ["Topic :: Text Processing"]
 
 [project.urls]
-"Bug Tracker" = "https://github.com/o/pkg/issues"
-docs = "https://o.github.io/pkg/"
+"Bug Tracker" = "https://example.com/pkg/issues"
+docs = "https://example.com/pkg/"
 """
 
 
@@ -49,8 +49,8 @@ def test_complete_metadata_passes(tmp_path: Path) -> None:
             'classifiers = ["Intended Audience :: Developers"]',
             "no Topic",
         ),
-        ('docs = "https://o.github.io/pkg/"\n', "", "no Documentation"),
-        ('"Bug Tracker" = "https://github.com/o/pkg/issues"\n', "", "no Issues"),
+        ('docs = "https://example.com/pkg/"\n', "", "no Documentation"),
+        ('"Bug Tracker" = "https://example.com/pkg/issues"\n', "", "no Issues"),
     ],
 )
 def test_each_gap_is_reported(tmp_path: Path, old: str, new: str, finding: str) -> None:
@@ -65,7 +65,7 @@ def test_each_gap_is_reported(tmp_path: Path, old: str, new: str, finding: str) 
 def test_documentation_link_is_asked_for_only_when_there_are_docs(
     tmp_path: Path,
 ) -> None:
-    text = COMPLETE.replace('docs = "https://o.github.io/pkg/"\n', "")
+    text = COMPLETE.replace('docs = "https://example.com/pkg/"\n', "")
     assert _run(tmp_path, text, docs=False).passed
 
 
