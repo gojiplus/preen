@@ -13,6 +13,7 @@ from .codespell import CodespellCheck
 from .depgroups import DepgroupsCheck
 from .deps import DepsCheck
 from .deptree import DeptreeCheck
+from .discoverability import DiscoverabilityCheck
 from .dropped_args import DroppedArgsCheck
 from .duplicates import DuplicateCodeCheck
 from .examples import ExamplesCheck
@@ -61,6 +62,7 @@ ALL_CHECKS: list[type[Check]] = [
     LicenseCheck,
     LinkCheck,
     MetadataCheck,
+    DiscoverabilityCheck,
     PydoclintCheck,
     PyrightCheck,
     PytestConfigCheck,

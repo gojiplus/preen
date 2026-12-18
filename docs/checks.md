@@ -167,6 +167,17 @@ other check reads this file by key lookup and cannot otherwise tell an absent
 key from a misspelled one. Reported alongside the semantic findings rather than
 instead of them.
 
+### `discoverability`
+
+The metadata PyPI search reads. PyPI ranks a search on the package name, then
+on the summary, keywords and README, and offers classifiers as filters
+(`SEARCH_BOOSTS` and `SEARCH_FILTER_ORDER` in pypi/warehouse
+`warehouse/search/queries.py`). Important if `[project]` has no
+`description`, fewer than 3 `keywords`, no `Topic ::` classifier, or no
+Documentation or Issues link in `[project.urls]`. Links count under any
+well-known label or alias from the packaging spec (`docs`, `Bug Tracker`,
+`bugs`, ...). A repo with no `[project]` table is not checked.
+
 ## Code quality
 
 ### `ruff`
