@@ -1,4 +1,6 @@
+<!-- py-canon:title:start -->
 # preen: keep Python packages up to standard
+<!-- py-canon:title:end -->
 
 [![PyPI version](https://img.shields.io/pypi/v/preen.svg)](https://pypi.org/project/preen/)
 [![Downloads](https://static.pepy.tech/badge/preen)](https://pepy.tech/project/preen)
