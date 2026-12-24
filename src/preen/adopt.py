@@ -112,6 +112,7 @@ OVERWRITE_ALWAYS = (
     ".copier-answers.yml",
 )
 COPY_IF_ABSENT = (
+    ".github/workflows/link-check.yml",
     ".github/zizmor.yml",
     ".github/dependabot.yml",
     ".pre-commit-config.yaml",
@@ -296,6 +297,12 @@ def mine_answers(repo: Path) -> dict[str, Any]:
         "coverage_floor": _mine_coverage_floor(repo),
         "default_branch": default_branch,
     }
+    if project.get("keywords"):
+        answers["keywords"] = project["keywords"]
+    for classifier in project.get("classifiers", []):
+        if classifier.startswith("Topic :: "):
+            answers["topic_classifier"] = classifier
+            break
     if author_name:
         answers["author_name"] = author_name
     if author_email:
@@ -395,7 +402,9 @@ def copy_managed_files(
         if not src.exists():
             report.skipped.append(f"{rel} (not in template)")
             continue
-        if dest.exists():
+        if dest.exists() or (
+            rel.endswith("/link-check.yml") and dest.with_suffix(".yaml").exists()
+        ):
             report.skipped.append(f"{rel} (exists)")
             continue
         _copy(src, dest)
@@ -1025,7 +1034,8 @@ def _ensure_dev_group(doc: Any) -> list[str]:
     }
     for group in DEV_GROUP_INCLUDES:
         if group not in included:
-            dev.append(tomlkit.inline_table().append("include-group", group))  # type: ignore[union-attr]
+            entry = tomlkit.inline_table().append("include-group", group)
+            dev.append(entry)  # type: ignore[union-attr]
             changes.append(f"added {{ include-group = {group!r} }} to dev group")
 
     present = _group_requirements(groups, "dev")

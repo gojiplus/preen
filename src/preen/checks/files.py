@@ -20,6 +20,7 @@ from .base import Check, CheckResult, Fix, Impact, Issue, Severity
 README_NAMES = ("README.md", "README.rst", "README.txt", "README")
 
 GITIGNORE_DEFAULTS = """# Python artifacts
+/.python-version
 **/__pycache__/
 *.pyc
 *.pyo

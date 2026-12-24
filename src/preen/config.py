@@ -15,6 +15,7 @@ class PreenConfig:
     examples_at_root: bool = True
 
     # Checks
+    require_pages: bool = True
     skip_checks: list[str] = field(default_factory=list)
 
     # Execute `>>>` examples in README and docs under doctest. Off by default:

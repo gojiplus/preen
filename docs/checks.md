@@ -38,6 +38,17 @@ A caller with no `on:` section at all is reported the same way. Whether a file
 is a caller is read from its jobs' `uses:` values, so a commented-out
 reference does not count and a YAML alias does.
 
+For py-canon packages, Preen looks for a scheduled link check that also
+runs on push, a docs job on push with deployment enabled, and a Sphinx
+configuration that calls the shared configuration function or sets
+`html_theme = "furo"`. These checks read files. They cannot evaluate
+arbitrary GitHub expressions or verify that Pages is live. Open the
+published site after enabling Pages and check its links.
+
+For intentionally unpublished docs, set `require_pages = false` under
+`[tool.preen]` and keep `deploy: false` in the workflow. This exempts
+only the deployment check. Preen never enables Pages automatically.
+
 ### `ci-matrix`
 
 The Python versions CI actually runs must cover the `requires-python` floor.
@@ -67,14 +78,18 @@ the rest of a hand-written file alone.
 
 ### `precommit`
 
-`.pre-commit-config.yaml` exists and parses as YAML. Deliberately does not
-police which hooks it configures — CI is the gate; pre-commit is the fast
-local echo of it.
+`.pre-commit-config.yaml` exists and parses as YAML. For py-canon
+packages, the Lychee hook must include `--offline` and `--include-fragments`
+to check local paths and anchors. Codespell runs separately in CI.
 
 ### `structure`
 
 Project layout: `tests/` and `examples/` at the repo root, `src/` layout,
-no committed `__pycache__` or `.pyc` files.
+no committed `__pycache__` or `.pyc` files. Preen flags tracked
+`.python-version`, archives, and versioned drafts like `protocol_v0.2.md`
+or `design-v2.pdf` in the repository root. Local untracked copies and
+fixtures in subdirectories are fine. Review the paths before using
+`git rm --cached` to keep the originals on disk.
 
 ### `runtime-assets`
 

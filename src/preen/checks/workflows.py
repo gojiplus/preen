@@ -30,13 +30,17 @@ integration tests inside it. That is what `skip_checks` is for, and the finding
 names it.
 """
 
+import ast
 import re
 from pathlib import Path
 from typing import ClassVar
 
 import yaml
 
+from ..adopt import docs_dir
+from ..config import PreenConfig
 from .base import Check, CheckResult, Impact, Issue, Severity
+from .template import uses_canon
 
 # Workflow file -> the reusable workflow a caller should name. Only files that
 # py-canon actually publishes a reusable counterpart for: a repo's own extra
@@ -92,6 +96,79 @@ def declares_dispatch(text: str) -> bool | None:
     if isinstance(triggers, (list, dict)):
         return "workflow_dispatch" in triggers
     return False
+
+
+def _enabled(value: object) -> bool:
+    """Recognize literal switches without evaluating GitHub expressions."""
+    if not isinstance(value, str):
+        return False
+    switch = value.strip().removeprefix("${{").removesuffix("}}").strip().lower()
+    return switch not in {"", "false", "0", "null"}
+
+
+def _active_caller(document: dict, name: str, *, require_pages: bool) -> bool:
+    """Require push and a corresponding job with deployment or scheduled links."""
+    triggers = document.get("on")
+    jobs = document.get("jobs")
+    if (
+        not isinstance(triggers, (list, dict))
+        or "push" not in triggers
+        or not isinstance(jobs, dict)
+    ):
+        return False
+    for job in jobs.values():
+        if not isinstance(job, dict) or not _enabled(job.get("if", "true")):
+            continue
+        uses = job.get("uses")
+        if not isinstance(uses, str):
+            continue
+        if name == "docs":
+            inputs = job.get("with")
+            if re.fullmatch(
+                r"[\w.-]+/py-canon/\.github/workflows/reusable-docs\.yml@\S+", uses
+            ) and (
+                not require_pages
+                or (isinstance(inputs, dict) and _enabled(inputs.get("deploy")))
+            ):
+                return True
+        elif re.fullmatch(
+            r"gojiplus/\.github/\.github/workflows/reusable-link-check\.yml@\S+", uses
+        ):
+            schedule = triggers.get("schedule") if isinstance(triggers, dict) else None
+            if isinstance(schedule, list) and any(
+                isinstance(item, dict) and item.get("cron") for item in schedule
+            ):
+                return True
+    return False
+
+
+def _uses_furo(path: Path) -> bool:
+    """Check the theme without executing conf.py."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, UnicodeError):
+        return False
+    names = {
+        alias.asname or alias.name
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "py_canon.sphinx"
+        for alias in node.names
+        if alias.name == "configure"
+    }
+    configured = False
+    for node in tree.body:
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            func = node.value.func
+            if isinstance(func, ast.Name) and func.id in names:
+                configured = True
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "html_theme"
+            for target in node.targets
+        ):
+            configured = (
+                isinstance(node.value, ast.Constant) and node.value.value == "furo"
+            )
+    return configured
 
 
 class WorkflowsCheck(Check):
@@ -163,13 +240,75 @@ class WorkflowsCheck(Check):
             for value in uses
         )
 
+    def _package_issues(self) -> list[Issue]:
+        """Check the documentation and link defaults that adoption can lose."""
+        issues = []
+        config = PreenConfig.from_pyproject(self.project_dir)
+        for name, advice in (
+            (
+                "link-check",
+                "Restore the reusable link check on push and a cron schedule.",
+            ),
+            (
+                "docs",
+                (
+                    "Missing push build or disabled Pages deployment. "
+                    "Review visibility before enabling deploy on push."
+                    if config.require_pages
+                    else "Restore the docs build on push."
+                ),
+            ),
+        ):
+            path = WORKFLOW_DIR / f"{name}.yml"
+            if (
+                not (self.project_dir / path).is_file()
+                and (self.project_dir / path.with_suffix(".yaml")).is_file()
+            ):
+                path = path.with_suffix(".yaml")
+            try:
+                document = load_workflow(
+                    (self.project_dir / path).read_text(encoding="utf-8")
+                )
+            except (OSError, UnicodeError):
+                document = None
+            if not _active_caller(
+                document or {}, name, require_pages=config.require_pages
+            ):
+                issues.append(
+                    Issue(
+                        check=self.name,
+                        severity=Severity.WARNING,
+                        impact=Impact.IMPORTANT,
+                        file=path,
+                        description=f"{path.name} {advice}",
+                    )
+                )
+
+        directory = docs_dir(self.project_dir)
+        conf = directory / "conf.py"
+        if (
+            directory.is_absolute()
+            or ".." in directory.parts
+            or not _uses_furo(self.project_dir / conf)
+        ):
+            issues.append(
+                Issue(
+                    check=self.name,
+                    severity=Severity.WARNING,
+                    impact=Impact.IMPORTANT,
+                    file=conf,
+                    description=("Configure Furo via py_canon.sphinx or html_theme."),
+                )
+            )
+        return issues
+
     def run(self) -> CheckResult:
         """Run the canon-owned workflow check.
 
         Returns:
             The check result.
         """
-        issues = []
+        issues = self._package_issues() if uses_canon(self.project_dir) else []
         for filename, reusable in sorted(CANON_WORKFLOWS.items()):
             path = self.project_dir / WORKFLOW_DIR / filename
             if not path.exists():

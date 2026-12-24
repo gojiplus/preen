@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Flag tracked root archives, versioned drafts and local Python pins.
+- Check py-canon packages for Furo, Pages deployment and both local and
+  scheduled link checks. Set `[tool.preen].require_pages` to false for
+  intentionally unpublished docs.
+
+### Fixed
+
+- Preserve package keywords and the first topic classifier during adoption.
+  Install the link workflow when absent and keep existing customizations.
+
 ## [0.14.0] - 2026-12-18
 
 ### Added

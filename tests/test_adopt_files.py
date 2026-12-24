@@ -611,3 +611,23 @@ def test_with_block_survives_an_outdented_comment(tmp_path: Path) -> None:
     block = _find_with_block(lines)
     assert block is not None
     assert set(block.inputs) == {"first", "second"}
+
+
+def test_copy_missing_links_only(rendered: Path, repo: Path) -> None:
+    rel = ".github/workflows/link-check.yml"
+    (rendered / rel).write_text("template")
+    copy_managed_files(rendered, repo, "mypkg", AdoptionReport())
+    assert (repo / rel).read_text() == "template"
+    (repo / rel).write_text("custom")
+    copy_managed_files(rendered, repo, "mypkg", AdoptionReport())
+    assert (repo / rel).read_text() == "custom"
+
+
+def test_mine_package_discovery_answers(repo: Path) -> None:
+    (repo / "pyproject.toml").write_text(
+        '[project]\nname="mypkg"\nkeywords=["audio", "rpc", "wav"]\n'
+        'classifiers=["Topic :: Multimedia", "Topic :: Other"]\n'
+    )
+    answers = mine_answers(repo)
+    assert answers["keywords"] == ["audio", "rpc", "wav"]
+    assert answers["topic_classifier"] == "Topic :: Multimedia"
