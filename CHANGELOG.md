@@ -15,6 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   scheduled link checks. Set `[tool.preen].require_pages` to false for
   intentionally unpublished docs.
 
+### Changed
+
+- Require Copier 9.19.1 or newer. The former minimum triggered errors
+  when rendering templates with current pathspec versions under strict
+  warning settings.
+
 ### Fixed
 
 - Preserve existing keywords and the first topic classifier during adoption,
