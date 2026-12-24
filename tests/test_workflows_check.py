@@ -247,3 +247,30 @@ jobs:
     assert check.run().passed
     conf.write_text('# html_theme = "furo"')
     assert not check.run().passed
+
+
+def test_alternate_docs_shim_and_theme_spellings(tmp_path: Path) -> None:
+    (tmp_path / ".copier-answers.yml").write_text("_src_path: gh:gojiplus/py-canon")
+    _workflow(
+        tmp_path,
+        "docs.yaml",
+        """on: push
+jobs:
+  docs:
+    uses: gojiplus/py-canon/.github/workflows/reusable-docs.yml@v1
+    with:
+      docs-dir: docsrc
+      deploy: true
+""",
+    )
+    conf = tmp_path / "docsrc/conf.py"
+    conf.parent.mkdir()
+    for source in (
+        "import py_canon.sphinx; py_canon.sphinx.configure(globals())",
+        "from py_canon import sphinx; sphinx.configure(globals())",
+        "import py_canon.sphinx as shared; shared.configure(globals())",
+        'html_theme: str = "furo"',
+    ):
+        conf.write_text(source)
+        issues = WorkflowsCheck(tmp_path).run().issues
+        assert [i.file.name for i in issues if i.file] == ["link-check.yml"]

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+import yaml
 
 from preen.adopt import (
     AdoptionReport,
@@ -10,6 +11,7 @@ from preen.adopt import (
     build_todos,
     copy_managed_files,
     mine_answers,
+    render_template,
 )
 
 RENDERED_FILES = {
@@ -631,3 +633,24 @@ def test_mine_package_discovery_answers(repo: Path) -> None:
     answers = mine_answers(repo)
     assert answers["keywords"] == ["audio", "rpc", "wav"]
     assert answers["topic_classifier"] == "Topic :: Multimedia"
+
+
+@pytest.mark.parametrize("keywords", [[], ["wav"], ["audio", "wav"]])
+def test_render_existing_metadata_without_inventing_keywords(
+    tmp_path: Path, keywords: list[str]
+) -> None:
+    template = tmp_path / "template"
+    template.mkdir()
+    (template / "copier.yml").write_text(
+        "keywords:\n  type: yaml\n  validator: >-\n"
+        "    {% if keywords | length < 3 %}Need three{% endif %}\n"
+    )
+    (template / ".copier-answers.yml.jinja").write_text(
+        "{{ _copier_answers | to_nice_yaml }}"
+    )
+    dst = tmp_path / "out"
+    render_template({"keywords": keywords} if keywords else {}, dst, str(template))
+    assert (
+        yaml.safe_load((dst / ".copier-answers.yml").read_text())["keywords"]
+        == keywords
+    )

@@ -17,8 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Preserve package keywords and the first topic classifier during adoption.
+- Preserve existing keywords and the first topic classifier during adoption,
+  even when a project has fewer than three keywords.
   Install the link workflow when absent and keep existing customizations.
+- Recognize single-event push triggers, custom docs paths in `docs.yaml`,
+  module imports of the shared Sphinx configuration and typed theme settings.
 
 ## [0.14.0] - 2026-12-18
 
