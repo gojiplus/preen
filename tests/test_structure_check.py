@@ -143,3 +143,32 @@ def test_fix_updates_gitignore(tmp_path: Path) -> None:
     pycache_issue.proposed_fix.apply()
     gitignore = (tmp_path / ".gitignore").read_text()
     assert "__pycache__" in gitignore
+
+
+def test_only_tracked_root_inputs_are_reported(tmp_path: Path) -> None:
+    _git_init(tmp_path)
+    inputs = {
+        ".python-version",
+        "acoustic_rpc_kit.zip",
+        "protocol_v0.2.md",
+        "design-v2.PDF",
+        "pkg.tar.gz",
+    }
+    for name in [
+        *inputs,
+        "README.md",
+        "vocabulary.md",
+        "docs/protocol_v0.2.md",
+        "tests/fixtures/archive.zip",
+    ]:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    _git_commit_all(tmp_path)
+    (tmp_path / "untracked.zip").touch()
+    result = StructureCheck(tmp_path).run()
+    assert {
+        str(issue.file)
+        for issue in result.issues
+        if "Tracked root" in issue.description
+    } == inputs

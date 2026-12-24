@@ -2,6 +2,7 @@
 
 import re
 import subprocess
+from pathlib import Path
 
 import yaml
 
@@ -9,6 +10,28 @@ from .base import Check, CheckResult, Impact, Issue, Severity
 
 CANON_URL = "https://github.com/gojiplus/py-canon"
 ANSWERS_FILE = ".copier-answers.yml"
+
+
+def uses_canon(project_dir: Path) -> bool:
+    """Identify the template source without treating all Copier projects as ours.
+
+    Args:
+        project_dir: Package root.
+
+    Returns:
+        Whether Copier recorded a py-canon source.
+    """
+    try:
+        answers = yaml.safe_load(
+            (project_dir / ANSWERS_FILE).read_text(encoding="utf-8")
+        )
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return False
+    source = answers.get("_src_path") if isinstance(answers, dict) else None
+    return isinstance(source, str) and source.rstrip("/").removesuffix(".git").endswith(
+        "/py-canon"
+    )
+
 
 _VERSION_TAG = re.compile(r"refs/tags/(v\d+(?:\.\d+)*)$")
 

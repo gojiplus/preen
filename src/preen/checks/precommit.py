@@ -6,11 +6,7 @@ config that is shipped but never checked is worse than one that was never
 shipped: it rots quietly, and the repo keeps reporting healthy while the hooks
 have silently stopped meaning anything.
 
-Deliberately narrow. sp-repo-review devotes a whole family (PC1xx) to *which*
-hooks are configured; that would be redundant here, because ruff, pyright,
-pydoclint and codespell already run in reusable-ci. CI is the gate. Hooks are
-a convenience that shortens the loop, so the only questions worth asking are
-whether the file is there and whether it is valid.
+Adopted projects also check local links with Lychee before a push.
 """
 
 from pathlib import Path
@@ -18,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+from .template import uses_canon
 
 CONFIG_NAMES = (".pre-commit-config.yaml", ".pre-commit-config.yml")
 
@@ -113,10 +110,40 @@ class PreCommitCheck(Check):
                     )
                 )
 
+            elif uses_canon(self.project_dir) and not self._offline_links(
+                parsed["repos"]
+            ):
+                issues.append(
+                    Issue(
+                        check=self.name,
+                        severity=Severity.WARNING,
+                        impact=Impact.IMPORTANT,
+                        file=Path(path.name),
+                        description=(
+                            "Restore the lychee hook with --offline "
+                            "and --include-fragments."
+                        ),
+                    )
+                )
+
         return CheckResult(
             check=self.name,
             passed=len(issues) == 0,
             issues=issues,
+        )
+
+    @staticmethod
+    def _offline_links(repos: object) -> bool:
+        """Look for an active local link check in the hook list."""
+        return isinstance(repos, list) and any(
+            isinstance(hook, dict)
+            and hook.get("id") == "lychee"
+            and isinstance(hook.get("args"), list)
+            and "--offline" in hook["args"]
+            and "--include-fragments" in hook["args"]
+            for repo in repos
+            if isinstance(repo, dict) and isinstance(repo.get("hooks"), list)
+            for hook in repo["hooks"]
         )
 
     def can_fix(self) -> bool:

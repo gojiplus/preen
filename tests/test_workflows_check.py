@@ -197,3 +197,53 @@ def test_a_repo_merely_ending_in_py_canon_is_not_canon(tmp_path: Path) -> None:
     )
     _workflow(tmp_path, "ci.yml", body)
     assert not WorkflowsCheck(tmp_path).run().passed
+
+
+def test_adopted_package_workflows(tmp_path: Path) -> None:
+    (tmp_path / ".copier-answers.yml").write_text("_src_path: gh:gojiplus/py-canon")
+    check = WorkflowsCheck(tmp_path)
+    assert {issue.file.name for issue in check.run().issues if issue.file} == {
+        "docs.yml",
+        "link-check.yml",
+        "conf.py",
+    }
+    (tmp_path / "docs").mkdir()
+    conf = tmp_path / "docs/conf.py"
+    conf.write_text("from py_canon.sphinx import configure\nconfigure(globals())\n")
+    docs = """on: {push: null}
+jobs:
+  docs:
+    uses: gojiplus/py-canon/.github/workflows/reusable-docs.yml@v1
+    with:
+      deploy: ${{ github.event_name == 'push' }}
+"""
+    links = """on:
+  push:
+  schedule: [{cron: "0 6 * * 1"}]
+jobs:
+  links:
+    uses: gojiplus/.github/.github/workflows/reusable-link-check.yml@v1
+"""
+    _workflow(tmp_path, "link-check.yml", links)
+    _workflow(tmp_path, "docs.yml", docs)
+    assert check.run().passed
+    for broken in (
+        docs.split("    with:")[0],
+        docs.split("deploy:")[0] + "deploy: ${{false}}",
+        docs.replace("push: null", "pull_request: null"),
+        docs.split("deploy:")[0] + "deploy: false",
+        docs.replace("    uses:", "    if: false\n    uses:"),
+    ):
+        _workflow(tmp_path, "docs.yml", broken)
+        assert not check.run().passed
+    (tmp_path / "pyproject.toml").write_text("[tool.preen]\nrequire_pages = false")
+    _workflow(tmp_path, "docs.yml", docs.split("deploy:")[0] + "deploy: false")
+    assert check.run().passed
+    _workflow(tmp_path, "docs.yml", docs)
+    _workflow(tmp_path, "link-check.yml", links.replace("schedule:", "# schedule:"))
+    assert not check.run().passed
+    _workflow(tmp_path, "link-check.yml", links)
+    conf.write_text('html_theme = "furo"')
+    assert check.run().passed
+    conf.write_text('# html_theme = "furo"')
+    assert not check.run().passed

@@ -1,6 +1,7 @@
 """Project structure validation check."""
 
 import fnmatch
+import re
 import shutil
 import subprocess
 import tomllib
@@ -170,6 +171,43 @@ class StructureCheck(Check):
     def _check_common_antipatterns(self) -> list[Issue]:
         """Check for common project structure anti-patterns."""
         issues = []
+
+        if (self.project_dir / ".git").exists():
+            archives = (
+                ".zip",
+                ".tar",
+                ".tar.gz",
+                ".tgz",
+                ".tar.bz2",
+                ".tar.xz",
+                ".whl",
+                ".7z",
+                ".rar",
+            )
+            for path in self._tracked_matches("*"):
+                if len(path.parts) != 1:
+                    continue
+                name = path.name.lower()
+                if name == ".python-version":
+                    advice = "Use requires-python and ignore the local pin."
+                elif name.endswith(archives):
+                    advice = "Move fixtures to tests/fixtures or use release assets."
+                elif re.search(r"[-_.]v\d+(?:\.\d+)*\.(?:md|pdf)$", name):
+                    advice = "Move maintained specifications into docs/."
+                else:
+                    continue
+                issues.append(
+                    Issue(
+                        check=self.name,
+                        severity=Severity.WARNING,
+                        impact=Impact.IMPORTANT,
+                        file=path,
+                        description=(
+                            f"Tracked root file {path.name}. {advice} "
+                            "Use git rm --cached to keep a local copy."
+                        ),
+                    )
+                )
 
         # Check for __pycache__ in git (should be in .gitignore)
         pycache_dirs = self._tracked_matches("__pycache__")

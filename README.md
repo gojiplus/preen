@@ -105,7 +105,7 @@ latest `v*` tag.
 
 `preen check` runs: `template` (copier adoption + drift against the latest
 py-canon tag), `workflows` (the four canon workflows are callers of the
-reusable workflows, not stale copies), `ruff`, `tests`, `citation`,
+reusable workflows, with checks for Pages, Furo and scheduled links), `ruff`, `tests`, `citation`,
 `changelog` (Keep a Changelog structure), `deps` (deptry), `deptree`
 (circular imports), `depgroups` (PEP 735 dependency-groups usage),
 `dropped-args` (a parameter a caller accepts but never forwards),
@@ -117,7 +117,7 @@ skips),
 matrix covering the requires-python floor), `structure`, `runtime-assets`
 (schema-bearing data formats, pinned Hugging Face revisions), `files`
 (README and `.gitignore` exist), `precommit` (`.pre-commit-config.yaml`
-exists and parses), `pytest-config` (pytest settings the standard requires), `examples` (documented examples still name symbols the package defines), `python-floor` (requires-python meets the floor the standard declares; runs for every repo), `version` (hardcoded version strings), `license` (PEP
+includes offline Lychee for py-canon packages), `pytest-config` (pytest settings the standard requires), `examples` (documented examples still name symbols the package defines), `python-floor` (requires-python meets the floor the standard declares; runs for every repo), `version` (hardcoded version strings), `license` (PEP
 639 license metadata), `links`, `metadata` (build backend, requires-python
 upper bound, PEP 561 `py.typed`), `discoverability` (the summary, keywords,
 Topic classifier and links PyPI search reads), `pydoclint`, `pyright`, and `codespell`
@@ -154,6 +154,7 @@ src_layout = true        # expect src/ layout (default: true)
 tests_at_root = true     # expect tests/ at the repo root (default: true)
 examples_at_root = true  # expect examples/ at the repo root (default: true)
 skip_checks = ["links"]  # checks to skip by default
+require_pages = true     # set false for intentionally unpublished docs
 run_doctests = false     # execute `>>>` examples too (default: false)
 
 # Advisory ids `audit` should report but not fail on, for the case where no

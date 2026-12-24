@@ -59,3 +59,14 @@ def test_config_with_no_repos_flagged(tmp_path: Path) -> None:
 def test_offers_no_fix(tmp_path: Path) -> None:
     """Writing someone hooks they did not choose is not a fix."""
     assert PreCommitCheck(tmp_path).can_fix() is False
+
+
+def test_adopted_repo_needs_offline_links(tmp_path: Path) -> None:
+    (tmp_path / ".copier-answers.yml").write_text("_src_path: gh:gojiplus/py-canon")
+    path = tmp_path / ".pre-commit-config.yaml"
+    path.write_text(VALID + "      # - id: lychee\n")
+    assert not PreCommitCheck(tmp_path).run().passed
+    path.write_text(
+        VALID + "      - id: lychee\n        args: [--offline, --include-fragments]\n"
+    )
+    assert PreCommitCheck(tmp_path).run().passed
