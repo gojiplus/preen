@@ -6,7 +6,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Gaurav Sood" }]
 requires-python = ">=3.13"
-version = "0.14.0"
+version = "0.15.0"
 keywords = ["packaging", "release", "conformance", "copier", "cli", "python"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -18,7 +18,7 @@ dependencies = [
     "typer>=0.27.0",
     "rich>=13.8.0",
     "PyYAML>=6.0.2",
-    "copier>=9.6.0",
+    "copier>=9.19.1",
     "tomlkit>=0.13",
     "packaging>=24",
     # runtime-assets matches uv build-backend exclude globs. Rather than

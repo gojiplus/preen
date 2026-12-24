@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Added
 
 - Flag tracked root archives, versioned drafts and local Python pins.
@@ -13,10 +15,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   scheduled link checks. Set `[tool.preen].require_pages` to false for
   intentionally unpublished docs.
 
+### Changed
+
+- Require Copier 9.19.1 or newer. The former minimum triggered errors
+  when rendering templates with current pathspec versions under strict
+  warning settings.
+
 ### Fixed
 
-- Preserve package keywords and the first topic classifier during adoption.
+- Preserve existing keywords and the first topic classifier during adoption,
+  even when a project has fewer than three keywords.
   Install the link workflow when absent and keep existing customizations.
+- Recognize single-event push triggers, custom docs paths in `docs.yaml`,
+  module imports of the shared Sphinx configuration and typed theme settings.
 
 ## [0.14.0] - 2026-12-18
 

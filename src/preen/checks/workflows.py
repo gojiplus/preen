@@ -109,6 +109,8 @@ def _enabled(value: object) -> bool:
 def _active_caller(document: dict, name: str, *, require_pages: bool) -> bool:
     """Require push and a corresponding job with deployment or scheduled links."""
     triggers = document.get("on")
+    if isinstance(triggers, str):
+        triggers = [triggers]
     jobs = document.get("jobs")
     if (
         not isinstance(triggers, (list, dict))
@@ -148,26 +150,29 @@ def _uses_furo(path: Path) -> bool:
         tree = ast.parse(path.read_text(encoding="utf-8"))
     except (OSError, SyntaxError, UnicodeError):
         return False
-    names = {
-        alias.asname or alias.name
-        for node in tree.body
-        if isinstance(node, ast.ImportFrom) and node.module == "py_canon.sphinx"
-        for alias in node.names
-        if alias.name == "configure"
-    }
+    names: set[str] = set()
     configured = False
     for node in tree.body:
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
-            func = node.value.func
-            if isinstance(func, ast.Name) and func.id in names:
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                local = alias.asname or alias.name
+                if node.module == "py_canon.sphinx" and alias.name == "configure":
+                    names.add(local)
+                if node.module == "py_canon" and alias.name == "sphinx":
+                    names.add(f"{local}.configure")
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "py_canon.sphinx":
+                    names.add(f"{alias.asname or alias.name}.configure")
+        elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            if ast.unparse(node.value.func) in names:
                 configured = True
-        if isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == "html_theme"
-            for target in node.targets
-        ):
-            configured = (
-                isinstance(node.value, ast.Constant) and node.value.value == "furo"
-            )
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(isinstance(t, ast.Name) and t.id == "html_theme" for t in targets):
+                configured = (
+                    isinstance(node.value, ast.Constant) and node.value.value == "furo"
+                )
     return configured
 
 

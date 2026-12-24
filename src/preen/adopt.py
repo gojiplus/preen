@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import tomlkit
+import yaml
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 from tomlkit.items import Table
@@ -326,15 +327,28 @@ def render_template(
     """
     from copier import run_copy
 
+    # Copier requires three keywords for new projects. Adoption discards
+    # the rendered pyproject and restores the actual answers before copying.
+    keywords = answers.get("keywords", [])
+    padding = [""] * (3 - len(keywords))
     run_copy(
         template,
         dst,
-        data=answers,
+        data={**answers, "keywords": [*keywords, *padding]},
         defaults=True,
         unsafe=True,
         quiet=True,
         vcs_ref=vcs_ref,
     )
+
+    record = dst / ".copier-answers.yml"
+    if padding and record.is_file():
+        text = record.read_text(encoding="utf-8")
+        saved = yaml.safe_load(text)
+        if isinstance(saved, dict) and "keywords" in saved:
+            saved["keywords"] = keywords
+            header = text.splitlines(keepends=True)[0] if text.startswith("#") else ""
+            record.write_text(header + yaml.safe_dump(saved), encoding="utf-8")
 
 
 def _pin_answers_commit(rendered: Path, tag: str) -> None:
@@ -578,6 +592,8 @@ def _declared_docs_dir(repo: Path) -> Path | None:
         The declared directory, or None when the shim does not set one.
     """
     shim = repo / WORKFLOW_DIR / "docs.yml"
+    if not shim.exists():
+        shim = shim.with_suffix(".yaml")
     if not shim.exists():
         return None
     text = shim.read_text(encoding="utf-8")
