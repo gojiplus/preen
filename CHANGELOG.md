@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
 ### Added
 
 - Flag tracked root archives, versioned drafts and local Python pins.
