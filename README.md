@@ -157,8 +157,8 @@ skip_checks = ["links"]  # checks to skip by default
 require_pages = true     # set false for intentionally unpublished docs
 run_doctests = false     # execute `>>>` examples too (default: false)
 
-# Advisory ids `audit` should report but not fail on, for the case where no
-# fixed release exists yet. Still shown as info so the exception stays visible.
+# Advisory ids `audit` should report but not fail on, for a fix this project
+# cannot take yet. Advisories with no fixed release never fail.
 audit_ignore = ["GHSA-8mgp-746c-j5xp"]
 ```
 

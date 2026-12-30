@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-29
+
+### Changed
+
+- `audit` reports a vulnerability with no fixed release as info. It fails once
+  a fix exists.
+- A missing Lychee hook or scheduled link check is info and does not fail
+  `--strict`.
+
 ## [0.15.0] - 2026-12-23
 
 ### Added

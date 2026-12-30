@@ -43,7 +43,8 @@ runs on push, a docs job on push with deployment enabled, and a Sphinx
 configuration that calls the shared configuration function or sets
 `html_theme = "furo"`. These checks read files. They cannot evaluate
 arbitrary GitHub expressions or verify that Pages is live. Open the
-published site after enabling Pages and check its links.
+published site after enabling Pages and check its links. A missing link
+check is info and does not fail.
 
 For intentionally unpublished docs, set `require_pages = false` under
 `[tool.preen]` and keep `deploy: false` in the workflow. This exempts
@@ -80,7 +81,8 @@ the rest of a hand-written file alone.
 
 `.pre-commit-config.yaml` exists and parses as YAML. For py-canon
 packages, the Lychee hook must include `--offline` and `--include-fragments`
-to check local paths and anchors. Codespell runs separately in CI.
+to check local paths and anchors. A missing hook is info and does not fail.
+Codespell runs separately in CI.
 
 ### `structure`
 
@@ -354,17 +356,18 @@ When `[tool.uv] conflicts` declares conflicting extras, uv cannot export them
 together, so each extra is exported and scanned on its own and the findings
 merged; an extra that fails to export fails the check rather than going
 unscanned. Important: a locked package has a
-known vulnerability (reports the CVE/GHSA ids and a fix version when
-pip-audit has one). Info: a dependency pinned via a direct git/file/URL
+known vulnerability with a fixed release (reports the CVE/GHSA ids and the
+fix version). Info: a vulnerability with no fixed release yet, which starts
+failing once one exists. Info: a dependency pinned via a direct git/file/URL
 reference, which `pip-audit --disable-pip` can't hash-verify and so is
 skipped rather than scanned. Skips entirely (info, non-blocking) if there's
 no `uv.lock`, `uv export` fails, or `pip-audit` isn't installed. No
 auto-fix — bumping a vulnerable dependency needs manual review.
 
-When no fixed release exists yet, a repo lists the advisory ids in
-`[tool.preen] audit_ignore`. Those are reported as info rather than failing
+When a fixed release exists but the repo cannot take it yet, it lists the
+advisory ids in `[tool.preen] audit_ignore`. Those are reported as info rather than failing
 the check, naming the package, version and id, so the exception stays visible
-and the entry is removed once upstream ships a fix. Skipping the whole check
+and the entry is removed once the repo can upgrade. Skipping the whole check
 to silence one advisory would stop every other dependency being scanned.
 
 ## Documentation

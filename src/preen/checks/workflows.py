@@ -279,11 +279,12 @@ class WorkflowsCheck(Check):
             if not _active_caller(
                 document or {}, name, require_pages=config.require_pages
             ):
+                advisory = name == "link-check"
                 issues.append(
                     Issue(
                         check=self.name,
-                        severity=Severity.WARNING,
-                        impact=Impact.IMPORTANT,
+                        severity=Severity.INFO if advisory else Severity.WARNING,
+                        impact=(Impact.INFORMATIONAL if advisory else Impact.IMPORTANT),
                         file=path,
                         description=f"{path.name} {advice}",
                     )
@@ -361,7 +362,8 @@ class WorkflowsCheck(Check):
                 )
             )
 
-        return CheckResult(check=self.name, passed=not issues, issues=issues)
+        passed = all(i.impact is Impact.INFORMATIONAL for i in issues)
+        return CheckResult(check=self.name, passed=passed, issues=issues)
 
     def can_fix(self) -> bool:
         """Report whether this check can fix what it finds.

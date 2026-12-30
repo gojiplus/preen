@@ -709,13 +709,15 @@ def test_null_or_string_aliases_do_not_crash(tmp_path: Path, monkeypatch) -> Non
                 {
                     "name": "a",
                     "version": "1",
-                    "vulns": [{"id": "PYSEC-1", "aliases": None, "fix_versions": []}],
+                    "vulns": [
+                        {"id": "PYSEC-1", "aliases": None, "fix_versions": ["2"]}
+                    ],
                 },
                 {
                     "name": "b",
                     "version": "1",
                     "vulns": [
-                        {"id": "PYSEC-2", "aliases": "GHSA-x", "fix_versions": []}
+                        {"id": "PYSEC-2", "aliases": "GHSA-x", "fix_versions": ["2"]}
                     ],
                 },
             ],
@@ -1024,3 +1026,26 @@ def test_a_legacy_dev_dependencies_group_is_still_audited(
         "six 1.16.0",
         "six 1.17.0",
     ]
+
+
+def test_vulnerability_without_a_fix_does_not_fail(tmp_path: Path, monkeypatch) -> None:
+    def report(fixes: list[str]) -> str:
+        vuln = {"id": "GHSA-rr9w-vmjp-9cg9", "fix_versions": fixes}
+        return json.dumps(
+            {
+                "dependencies": [
+                    {"name": "pillow", "version": "13.0.0", "vulns": [vuln]}
+                ],
+                "fixes": [],
+            }
+        )
+
+    result = _run_with_config(tmp_path, monkeypatch, "", report([]))
+    assert result.passed
+    (issue,) = result.issues
+    assert issue.impact == Impact.INFORMATIONAL
+    assert "GHSA-rr9w-vmjp-9cg9 (no fixed release yet)" in issue.description
+
+    result = _run_with_config(tmp_path, monkeypatch, "", report(["13.0.1"]))
+    assert not result.passed
+    assert result.issues[0].impact == Impact.IMPORTANT
