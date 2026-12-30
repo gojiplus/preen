@@ -337,6 +337,34 @@ def test_a_trailer_quoted_in_prose_acknowledges_nothing(repo: Path) -> None:
     assert len(RemovedTestsCheck(repo).run().issues) == 3
 
 
+@pytest.mark.parametrize("position", ["first", "last"])
+def test_a_squash_merge_keeps_each_commits_trailers(repo: Path, position: str) -> None:
+    """GitHub joins a pull request's messages, which buries all but its own footer."""
+    (repo / "tests" / "test_lit.py").write_text(AFTER)
+    commits = [
+        "* Drop the old fetcher\n\nIt had two callers:\n\n* one\n* two\n\n"
+        "Removed-test: tests/test_lit.py::*\nCo-Authored-By: A <a@example.org>\n\n",
+        "* Release 1.0\n\nCo-Authored-By: A <a@example.org>\n\n",
+    ]
+    if position == "last":
+        commits.reverse()
+    footer = "---------\n\nCo-authored-by: A <a@example.org>\n"
+    message = "Drop the old fetcher (#7)\n\n" + "".join(commits) + footer
+    _git(repo, "commit", "-q", "-am", message)
+    assert RemovedTestsCheck(repo).run().passed
+
+
+def test_a_squash_merge_does_not_acknowledge_quoted_trailers(repo: Path) -> None:
+    (repo / "tests" / "test_lit.py").write_text(AFTER)
+    message = (
+        "Use requests-hardened (#7)\n\n* Use requests-hardened\n\n"
+        "A trailer such as\nRemoved-tests: *\nwould acknowledge everything.\n\n"
+        "* Release 1.0\n\n---------\n\nCo-authored-by: A <a@example.org>\n"
+    )
+    _git(repo, "commit", "-q", "-am", message)
+    assert len(RemovedTestsCheck(repo).run().issues) == 3
+
+
 def test_a_pull_request_merge_commit_is_compared_with_its_first_parent(
     repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
