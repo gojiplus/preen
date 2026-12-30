@@ -43,8 +43,8 @@ runs on push, a docs job on push with deployment enabled, and a Sphinx
 configuration that calls the shared configuration function or sets
 `html_theme = "furo"`. These checks read files. They cannot evaluate
 arbitrary GitHub expressions or verify that Pages is live. Open the
-published site after enabling Pages and check its links. A missing link
-check is info and does not fail.
+published site after enabling Pages and check its links. A missing or
+incomplete link check is info and does not fail.
 
 For intentionally unpublished docs, set `require_pages = false` under
 `[tool.preen]` and keep `deploy: false` in the workflow. This exempts
@@ -81,8 +81,8 @@ the rest of a hand-written file alone.
 
 `.pre-commit-config.yaml` exists and parses as YAML. For py-canon
 packages, the Lychee hook must include `--offline` and `--include-fragments`
-to check local paths and anchors. A missing hook is info and does not fail.
-Codespell runs separately in CI.
+to check local paths and anchors. A missing or
+incomplete hook is info and does not fail. Codespell runs separately in CI.
 
 ### `structure`
 
