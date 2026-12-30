@@ -241,7 +241,9 @@ jobs:
     assert check.run().passed
     _workflow(tmp_path, "docs.yml", docs)
     _workflow(tmp_path, "link-check.yml", links.replace("schedule:", "# schedule:"))
-    assert not check.run().passed
+    result = check.run()
+    assert result.passed
+    assert [i.impact for i in result.issues] == [Impact.INFORMATIONAL]
     _workflow(tmp_path, "link-check.yml", links)
     conf.write_text('html_theme = "furo"')
     assert check.run().passed
