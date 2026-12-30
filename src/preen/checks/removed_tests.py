@@ -58,6 +58,8 @@ TRAILER_KEYS = ("Removed-test", "Removed-tests")
 # a "* ", then a rule and the co-authors. Git reads trailers from the end only.
 # Only a message of that shape is split, because in any other a "* " is a list item
 # and splitting there could turn a quoted trailer into a real one.
+# Within a squash a list item still looks like the next commit. That is accepted:
+# the pull request's own check read the original commits, where it does not.
 _SQUASHED = re.compile(r"[^\n]*\(#\d+\)\n\n\* ")
 _SQUASH_BREAK = re.compile(r"^(?:\* |-{9}$)", re.MULTILINE)
 
