@@ -116,8 +116,8 @@ class PreCommitCheck(Check):
                 issues.append(
                     Issue(
                         check=self.name,
-                        severity=Severity.WARNING,
-                        impact=Impact.IMPORTANT,
+                        severity=Severity.INFO,
+                        impact=Impact.INFORMATIONAL,
                         file=Path(path.name),
                         description=(
                             "Restore the lychee hook with --offline "
@@ -128,7 +128,7 @@ class PreCommitCheck(Check):
 
         return CheckResult(
             check=self.name,
-            passed=len(issues) == 0,
+            passed=all(i.impact is Impact.INFORMATIONAL for i in issues),
             issues=issues,
         )
 

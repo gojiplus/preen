@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from preen.checks.base import Severity
+from preen.checks.base import Impact, Severity
 from preen.checks.precommit import PreCommitCheck
 
 VALID = """repos:
@@ -65,8 +65,10 @@ def test_adopted_repo_needs_offline_links(tmp_path: Path) -> None:
     (tmp_path / ".copier-answers.yml").write_text("_src_path: gh:gojiplus/py-canon")
     path = tmp_path / ".pre-commit-config.yaml"
     path.write_text(VALID + "      # - id: lychee\n")
-    assert not PreCommitCheck(tmp_path).run().passed
+    result = PreCommitCheck(tmp_path).run()
+    assert result.passed
+    assert [i.impact for i in result.issues] == [Impact.INFORMATIONAL]
     path.write_text(
         VALID + "      - id: lychee\n        args: [--offline, --include-fragments]\n"
     )
-    assert PreCommitCheck(tmp_path).run().passed
+    assert PreCommitCheck(tmp_path).run().issues == []

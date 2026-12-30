@@ -246,9 +246,9 @@ class AuditCheck(Check):
         if dropped:
             issues.append(self._dropped_issue(dropped))
 
-        # Only actual vulnerabilities fail the check; the informational
-        # "couldn't scan this one" note doesn't.
-        return CheckResult(check=self.name, passed=len(vuln_issues) == 0, issues=issues)
+        # Only vulnerabilities with a fixed release fail the check.
+        passed = all(i.impact is Impact.INFORMATIONAL for i in vuln_issues)
+        return CheckResult(check=self.name, passed=passed, issues=issues)
 
     def can_fix(self) -> bool:
         """Return True if this check can automatically fix issues."""
@@ -443,8 +443,23 @@ class AuditCheck(Check):
             description = f"{name} {version} has known vulnerabilities"
             if vuln_ids:
                 description += f": {vuln_ids}"
-            if fix_versions:
-                description += f" (fix available: {', '.join(fix_versions)})"
+            if not fix_versions:
+                # Failing here would block a repo on something it cannot act on.
+                issues.append(
+                    Issue(
+                        check=self.name,
+                        severity=Severity.INFO,
+                        description=f"{description} (no fixed release yet)",
+                        impact=Impact.INFORMATIONAL,
+                        explanation=(
+                            "The check fails once a fixed release exists. Until "
+                            "then, see whether the project uses the affected "
+                            "feature."
+                        ),
+                    )
+                )
+                continue
+            description += f" (fix available: {', '.join(fix_versions)})"
 
             issues.append(
                 Issue(
@@ -489,9 +504,8 @@ class AuditCheck(Check):
             ),
             impact=Impact.INFORMATIONAL,
             explanation=(
-                "These advisories are listed in audit_ignore, usually because "
-                "no fixed release exists yet. Remove the entry once upstream "
-                "ships a fix so the check gates on it again."
+                "These advisories are listed in audit_ignore. Remove the entry "
+                "once the project can upgrade so the check gates on it again."
             ),
         )
 
