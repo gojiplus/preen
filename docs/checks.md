@@ -167,16 +167,15 @@ setting is gone; listing `python-floor` in `skip_checks` (or passing
 ### `metadata`
 
 Three independent pyproject.toml checks. `build-system`: important if an
-existing table does not use the `uv_build` backend with one requirement in
-the approved series. Newer minimums are accepted within `>=0.12.5,<0.14`;
-the exclusive upper bound must stay at `<0.14`. Package-name normalization
-and equivalent version spellings are accepted. Extras, markers, and direct
-URLs are not. `preen adopt --release-migration` applies the template default.
-`requires-python`: important if it has an upper bound (`<`, `<=`, `==`, `===`,
-`~=`), which caps installs on future Pythons for no benefit (sp-repo-review
-PP004); info if it's absent entirely. `py.typed`: important if `[tool.pyright]`
-or `[tool.mypy]` is configured but the package directory has no PEP 561
-`py.typed` marker.
+existing table does not use the `uv_build` backend with one requirement: a
+`>=` minimum of 0.12.5 or newer and an exclusive `<` upper bound, which may be
+any version. Package-name normalization and equivalent version spellings are
+accepted. Extras, markers, and direct URLs are not. `preen adopt
+--release-migration` applies the template default. `requires-python`:
+important if it has an upper bound (`<`, `<=`, `==`, `===`, `~=`), which caps
+installs on future Pythons for no benefit (sp-repo-review PP004); info if it's
+absent entirely. `py.typed`: important if `[tool.pyright]` or `[tool.mypy]` is
+configured but the package directory has no PEP 561 `py.typed` marker.
 
 The file is also validated against PyPA's own schemas with
 `validate-pyproject` before any of that: critical if it fails, since every

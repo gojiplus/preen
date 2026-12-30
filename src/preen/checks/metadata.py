@@ -25,14 +25,18 @@ _CAP_PATTERN = re.compile(r"~=|===|<=|==|<")
 
 
 def _compatible_requirement(declared: Any, expected: str) -> bool:
-    """Accept a newer minimum within the standard's backend compatibility range.
+    """Accept the standard's backend at its minimum or newer, with an upper bound.
+
+    The bound is the project's to choose. Holding it to the standard's own made
+    every uv minor release fail Dependabot's update in every repo until preen
+    shipped again, while each repo's wheel build already tests the new backend.
 
     Args:
         declared: The ``build-system.requires`` value.
-        expected: The standard's minimum and exclusive upper bound.
+        expected: The standard's requirement, which sets the minimum.
 
     Returns:
-        Whether the single requirement preserves the approved range.
+        Whether the single requirement is compatible with the standard.
     """
     if not isinstance(declared, list) or len(declared) != 1:
         return False
@@ -53,7 +57,7 @@ def _compatible_requirement(declared: Any, expected: str) -> bool:
     if len(found.specifier) != 2 or set(bounds) != {">=", "<"}:
         return False
     minimum, ceiling = Version(bounds[">="]), Version(bounds["<"])
-    return standard[">="] <= minimum < ceiling <= standard["<"]
+    return standard[">="] <= minimum < ceiling
 
 
 class MetadataCheck(Check):
@@ -165,9 +169,8 @@ class MetadataCheck(Check):
                 file=Path("pyproject.toml"),
                 impact=Impact.IMPORTANT,
                 explanation=(
-                    "The minimum may increase within the approved compatibility "
-                    "range; the exclusive upper bound must not exceed the approved "
-                    "ceiling. Run preen adopt "
+                    "Use one uv_build requirement with a minimum no older than the "
+                    "standard's and any exclusive upper bound. Run preen adopt "
                     "--release-migration to migrate an older backend."
                 ),
             )

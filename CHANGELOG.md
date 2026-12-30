@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `metadata` accepts any exclusive upper bound on `uv_build`. It used to cap
+  the bound, so each uv minor release failed Dependabot's update everywhere
+  until preen shipped again.
+- `preen adopt --release-migration` writes `uv_build>=0.12.5,<0.15`.
+
 ## [0.16.0] - 2026-12-29
 
 ### Changed
