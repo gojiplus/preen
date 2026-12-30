@@ -54,6 +54,15 @@ from .base import Check, CheckResult, Impact, Issue, Severity
 
 TRAILER_KEYS = ("Removed-test", "Removed-tests")
 
+# GitHub squashes a pull request into one message: each commit's own message after
+# a "* ", then a rule and the co-authors. Git reads trailers from the end only.
+# Only a message of that shape is split, because in any other a "* " is a list item
+# and splitting there could turn a quoted trailer into a real one.
+# Within a squash a list item still looks like the next commit. That is accepted:
+# the pull request's own check read the original commits, where it does not.
+_SQUASHED = re.compile(r"[^\n]*\(#\d+\)\n\n\* ")
+_SQUASH_BREAK = re.compile(r"^(?:\* |-{9}$)", re.MULTILINE)
+
 FuncDef = ast.FunctionDef | ast.AsyncFunctionDef
 
 
@@ -404,18 +413,21 @@ def _git(cwd: Path, *args: str) -> str | None:
     return None if out is None else out.decode("utf-8", errors="replace")
 
 
-def _git_bytes(cwd: Path, *args: str) -> bytes | None:
+def _git_bytes(cwd: Path, *args: str, stdin: bytes | None = None) -> bytes | None:
     """Run git and return its raw output, or None when it fails.
 
     Args:
         cwd: Directory to run in.
         *args: git arguments.
+        stdin: Bytes to pass on standard input.
 
     Returns:
         Standard output, or None on a non-zero exit or a missing git.
     """
     try:
-        proc = subprocess.run(["git", *args], capture_output=True, cwd=cwd, check=False)
+        proc = subprocess.run(
+            ["git", *args], input=stdin, capture_output=True, cwd=cwd, check=False
+        )
     except FileNotFoundError:
         return None
     return proc.stdout if proc.returncode == 0 else None
@@ -534,16 +546,31 @@ class RemovedTestsCheck(Check):
         Returns:
             The patterns the trailers name. Git parses the trailers, so a
             line that merely looks like one in the message body does not
-            count.
+            count. A squashed message is parsed one original commit at a time.
         """
-        keys = ",".join(f"key={k}" for k in TRAILER_KEYS)
-        log = _git(
-            self.project_dir,
-            "log",
-            f"--format=%(trailers:{keys},valueonly,separator=%x00)%x00",
-            f"{sha}..HEAD",
-        )
-        return [v.strip() for v in (log or "").split("\0") if v.strip()]
+        log = _git(self.project_dir, "log", "--format=%B%x00", f"{sha}..HEAD") or ""
+        keys = {k.lower() for k in TRAILER_KEYS}
+        patterns: list[str] = []
+        for message in log.split("\0"):
+            message = message.lstrip("\n")
+            parts = {message}
+            if _SQUASHED.match(message):
+                parts.update(_SQUASH_BREAK.split(message))
+            for part in parts:
+                if not any(k in part.lower() for k in keys):
+                    continue
+                parsed = _git_bytes(
+                    self.project_dir,
+                    "interpret-trailers",
+                    "--parse",
+                    "--no-divider",
+                    stdin=f"{part.strip()}\n".encode(),
+                )
+                for line in (parsed or b"").decode(errors="replace").splitlines():
+                    key, _, value = line.partition(":")
+                    if key.strip().lower() in keys and value.strip():
+                        patterns.append(value.strip())
+        return patterns
 
     def run(self) -> CheckResult:
         """Compare the test inventory at the base with the working tree.

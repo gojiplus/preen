@@ -262,7 +262,8 @@ only wildcards, and only outside the `[...]` case suffix (parametrize ids
 contain brackets and may contain `*`, so a copied trailer for one case
 acknowledges only that case).
 Git parses the trailers, so a line in the message body that only looks like
-one does not count:
+one does not count. In a GitHub squash merge, each original commit's trailers
+count:
 
 ```
 Removed-test: tests/test_lit.py::test_redirects_are_rechecked

@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `removed-tests` reads `Removed-test:` trailers from a GitHub squash merge,
+  which moves them away from the end of the message. A pull request that
+  passed could fail on `main` once merged.
+
 ## [0.16.1] - 2026-12-30
 
 ### Changed
