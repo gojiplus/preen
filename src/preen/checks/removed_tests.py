@@ -56,6 +56,9 @@ TRAILER_KEYS = ("Removed-test", "Removed-tests")
 
 # GitHub squashes a pull request into one message: each commit's own message after
 # a "* ", then a rule and the co-authors. Git reads trailers from the end only.
+# Only a message of that shape is split, because in any other a "* " is a list item
+# and splitting there could turn a quoted trailer into a real one.
+_SQUASHED = re.compile(r"[^\n]*\(#\d+\)\n\n\* ")
 _SQUASH_BREAK = re.compile(r"^(?:\* |-{9}$)", re.MULTILINE)
 
 FuncDef = ast.FunctionDef | ast.AsyncFunctionDef
@@ -547,9 +550,13 @@ class RemovedTestsCheck(Check):
         keys = {k.lower() for k in TRAILER_KEYS}
         patterns: list[str] = []
         for message in log.split("\0"):
-            if not any(k in message.lower() for k in keys):
-                continue
-            for part in {message, *_SQUASH_BREAK.split(message)}:
+            message = message.lstrip("\n")
+            parts = {message}
+            if _SQUASHED.match(message):
+                parts.update(_SQUASH_BREAK.split(message))
+            for part in parts:
+                if not any(k in part.lower() for k in keys):
+                    continue
                 parsed = _git_bytes(
                     self.project_dir,
                     "interpret-trailers",

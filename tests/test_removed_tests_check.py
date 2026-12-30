@@ -354,6 +354,16 @@ def test_a_squash_merge_keeps_each_commits_trailers(repo: Path, position: str) -
     assert RemovedTestsCheck(repo).run().passed
 
 
+@pytest.mark.parametrize("subject", ["Document the trailer", "Fix it (#7)"])
+def test_a_list_after_a_quoted_trailer_does_not_make_it_count(
+    repo: Path, subject: str
+) -> None:
+    (repo / "tests" / "test_lit.py").write_text(AFTER)
+    message = f"{subject}\n\nExample:\n\nRemoved-tests: *\n\n* Never do this.\n"
+    _git(repo, "commit", "-q", "-am", message)
+    assert len(RemovedTestsCheck(repo).run().issues) == 3
+
+
 def test_a_squash_merge_does_not_acknowledge_quoted_trailers(repo: Path) -> None:
     (repo / "tests" / "test_lit.py").write_text(AFTER)
     message = (
