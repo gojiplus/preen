@@ -55,7 +55,7 @@ Changelog = "https://github.com/gojiplus/preen/blob/main/CHANGELOG.md"
 preen = "preen.cli:run"
 
 [build-system]
-requires = ["uv_build>=0.12.5,<0.15"]
+requires = ["uv_build>=0.13.15,<0.15"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
