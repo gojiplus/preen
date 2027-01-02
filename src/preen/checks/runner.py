@@ -1,9 +1,12 @@
 """Check runner implementation."""
 
 import time
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-from .base import Check, CheckResult
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from .base import Check, CheckResult
 
 
 def run_checks(

@@ -2,7 +2,10 @@
 
 import tomllib
 from dataclasses import dataclass, field
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 @dataclass
@@ -35,7 +38,7 @@ class PreenConfig:
     audit_ignore: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_pyproject(cls, project_dir: Path) -> "PreenConfig":
+    def from_pyproject(cls, project_dir: Path) -> PreenConfig:
         """Load configuration from pyproject.toml.
 
         Args:

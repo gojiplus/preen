@@ -1,12 +1,15 @@
 """Fix command for applying targeted fixes."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import typer
 from rich.console import Console
 from rich.prompt import Confirm
 
 from ..checks import ALL_CHECKS, run_checks
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def apply_fixes(

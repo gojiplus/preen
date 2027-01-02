@@ -2,11 +2,14 @@
 
 import re
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 CANON_URL = "https://github.com/gojiplus/py-canon"
 ANSWERS_FILE = ".copier-answers.yml"
@@ -25,7 +28,7 @@ def uses_canon(project_dir: Path) -> bool:
         answers = yaml.safe_load(
             (project_dir / ANSWERS_FILE).read_text(encoding="utf-8")
         )
-    except (OSError, UnicodeError, yaml.YAMLError):
+    except OSError, UnicodeError, yaml.YAMLError:
         return False
     source = answers.get("_src_path") if isinstance(answers, dict) else None
     return isinstance(source, str) and source.rstrip("/").removesuffix(".git").endswith(
@@ -120,7 +123,7 @@ def latest_canon_tag(
             timeout=timeout,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
     if result.returncode != 0:
         return None

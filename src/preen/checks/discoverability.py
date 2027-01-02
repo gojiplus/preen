@@ -133,7 +133,7 @@ class DiscoverabilityCheck(Check):
         try:
             with path.open("rb") as handle:
                 project = tomllib.load(handle).get("project")
-        except (OSError, tomllib.TOMLDecodeError):
+        except OSError, tomllib.TOMLDecodeError:
             # A missing or invalid file is the metadata check's finding.
             return None
         return project if isinstance(project, dict) else None

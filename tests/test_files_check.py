@@ -1,9 +1,12 @@
 """Tests for the required-files check."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.base import Severity
 from preen.checks.files import README_NAMES, RequiredFilesCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def test_readme_and_gitignore_present_passes(tmp_path: Path) -> None:

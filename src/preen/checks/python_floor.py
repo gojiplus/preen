@@ -16,17 +16,20 @@ every repo; ``skip_checks`` is the only way out, and it is visible in review.
 
 import time
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from .base import Check, CheckResult, Impact, Issue, Severity
 
+if TYPE_CHECKING:
+    from pathlib import Path
+
 #: The floor STANDARD.md declares. Mirrored rather than parsed because the
 #: document is prose; preen's own suite asserts the two agree whenever a
 #: py-canon checkout is available beside this one.
-STANDARD_FLOOR = (3, 13)
+STANDARD_FLOOR = (3, 14)
 
 #: Every minor release an interpreter could plausibly be, oldest first.
 _MINORS = [(2, m) for m in range(8)] + [(3, m) for m in range(40)]
@@ -45,7 +48,7 @@ def requires_python(pyproject: Path) -> str | None:
     """
     try:
         data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+    except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
         return None
     project = data.get("project")
     if not isinstance(project, dict):

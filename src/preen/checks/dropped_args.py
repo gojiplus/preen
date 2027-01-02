@@ -24,9 +24,12 @@ runs to several lines.
 """
 
 import ast
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 ALLOW_COMMENT = "preen: allow-dropped-arg"
 
@@ -287,7 +290,7 @@ class DroppedArgsCheck(Check):
             try:
                 source = path.read_text(encoding="utf-8")
                 trees[path] = ast.parse(source, filename=str(path))
-            except (OSError, UnicodeDecodeError, SyntaxError):
+            except OSError, UnicodeDecodeError, SyntaxError:
                 continue
             allowed[path] = _allowed_lines(source)
 

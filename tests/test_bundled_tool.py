@@ -3,13 +3,16 @@
 import os
 import stat
 import sys
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks import base
 from preen.checks.base import bundled_tool
 from preen.checks.codespell import CodespellCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell scripts")
 

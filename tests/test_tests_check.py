@@ -1,10 +1,13 @@
 """Tests for the pytest-runner check (test-dir/tool detection + result parsing)."""
 
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.base import Severity
 from preen.checks.tests import TestsCheck as PytestCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _completed(

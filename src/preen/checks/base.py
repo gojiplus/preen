@@ -3,11 +3,14 @@
 import os
 import subprocess
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from importlib import metadata
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def bundled_tool(name: str) -> str:
@@ -224,7 +227,7 @@ class Check(ABC):
                         .get("tool", {})
                         .get("ruff", {})
                     )
-                except (tomllib.TOMLDecodeError, OSError):
+                except tomllib.TOMLDecodeError, OSError:
                     ruff = {}
                 for key in ("exclude", "extend-exclude"):
                     for entry in ruff.get(key, []):
@@ -241,7 +244,7 @@ class Check(ABC):
         *,
         explanation: str = "",
         impact: Impact = Impact.IMPORTANT,
-    ) -> "CheckResult | None":
+    ) -> CheckResult | None:
         """Return a failed result if a tool this check runs is not installed.
 
         Args:
@@ -257,7 +260,7 @@ class Check(ABC):
             subprocess.run(
                 version_cmd, capture_output=True, check=True, cwd=self.project_dir
             )
-        except (subprocess.SubprocessError, FileNotFoundError):
+        except subprocess.SubprocessError, FileNotFoundError:
             return CheckResult(
                 check=self.name,
                 passed=False,
@@ -325,7 +328,7 @@ class Check(ABC):
                     check=True,
                     cwd=self.project_dir,
                 )
-            except (subprocess.SubprocessError, FileNotFoundError):
+            except subprocess.SubprocessError, FileNotFoundError:
                 pass
             else:
                 return [

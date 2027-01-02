@@ -1,9 +1,12 @@
 """Tests for the circular-import detection check."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.base import Impact, Severity
 from preen.checks.deptree import DeptreeCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def test_no_python_files_passes(tmp_path: Path) -> None:

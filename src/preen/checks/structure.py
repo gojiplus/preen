@@ -155,7 +155,7 @@ class StructureCheck(Check):
                     check=True,
                     cwd=self.project_dir,
                 )
-            except (subprocess.SubprocessError, FileNotFoundError):
+            except subprocess.SubprocessError, FileNotFoundError:
                 return []
             return [
                 Path(p)

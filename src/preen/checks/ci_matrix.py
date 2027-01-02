@@ -329,7 +329,7 @@ class CIMatrixCheck(Check):
                 url, timeout=FETCH_TIMEOUT_SECONDS
             ) as response:
                 raw = response.read().decode("utf-8")
-        except (urllib.error.URLError, OSError, UnicodeDecodeError, ValueError):
+        except urllib.error.URLError, OSError, UnicodeDecodeError, ValueError:
             return None
 
         try:
@@ -351,7 +351,7 @@ class CIMatrixCheck(Check):
         try:
             with pyproject_path.open("rb") as f:
                 data = tomllib.load(f)
-        except (OSError, tomllib.TOMLDecodeError):
+        except OSError, tomllib.TOMLDecodeError:
             return None
         requires = data.get("project", {}).get("requires-python", "")
         match = _FLOOR.search(requires)

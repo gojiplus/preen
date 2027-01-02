@@ -1,6 +1,6 @@
 """Tests for adopt's managed-file copy behavior."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import yaml
@@ -13,6 +13,9 @@ from preen.adopt import (
     mine_answers,
     render_template,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 RENDERED_FILES = {
     ".github/workflows/ci.yml": "rendered ci\n",

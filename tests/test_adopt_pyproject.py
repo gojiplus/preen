@@ -2,12 +2,15 @@
 
 import subprocess
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.adopt import CANON_TOOL_TOML, rewrite_pyproject
 from preen.checks.codespell import CodespellCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # Derived rather than duplicated, so extending the standard's rule set does
 # not mean restating it in every assertion here.
@@ -402,7 +405,7 @@ def test_target_version_falls_back_without_requires_python(tmp_path: Path) -> No
     repo = _write_pyproject_with_requires(tmp_path, None)
     rewrite_pyproject(repo)
     data = _load(repo)
-    assert data["tool"]["ruff"]["target-version"] == "py311"
+    assert data["tool"]["ruff"]["target-version"] == "py314"
 
 
 def test_target_version_uses_actual_floor_below_fleet_standard(tmp_path: Path) -> None:
@@ -511,3 +514,25 @@ def test_the_dev_group_carries_pre_commit(tmp_path: Path) -> None:
     rewrite_pyproject(repo)
 
     assert "pre-commit>=4" in _load(repo)["dependency-groups"]["dev"]
+
+
+def test_replaced_ruff_target_is_not_reported_as_preserved(tmp_path: Path) -> None:
+    repo = _write_pyproject_with_requires(tmp_path, ">=3.14")
+    with (repo / "pyproject.toml").open("a") as handle:
+        handle.write('\n[tool.ruff]\ntarget-version = "py310"\n')
+    _, preserved = rewrite_pyproject(repo)
+    assert not any("target-version" in item for item in preserved)
+    assert _load(repo)["tool"]["ruff"]["target-version"] == "py314"
+
+
+@pytest.mark.parametrize("spec", ["<4", "!=3.12.*"])
+def test_no_implicit_raise_without_a_lower_bound(tmp_path: Path, spec: str) -> None:
+    repo = _write_pyproject_with_requires(tmp_path, spec)
+    rewrite_pyproject(repo)
+    assert "target-version" not in _load(repo)["tool"]["ruff"]
+
+
+def test_invalid_requirement_uses_standard_target(tmp_path: Path) -> None:
+    repo = _write_pyproject_with_requires(tmp_path, "oops")
+    rewrite_pyproject(repo)
+    assert _load(repo)["tool"]["ruff"]["target-version"] == "py314"

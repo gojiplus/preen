@@ -4,9 +4,12 @@ The first case is a reduction of a real suite, in which nine handlers like it
 hid three failing assertions.
 """
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.skip_on_error import SkipOnErrorCheck, find_skip_on_error
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def test_a_skip_that_hides_a_failed_assertion_is_found() -> None:

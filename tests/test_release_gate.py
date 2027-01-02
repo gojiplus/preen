@@ -2,8 +2,7 @@
 
 import io
 import subprocess
-from collections.abc import Callable
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import rich.prompt
@@ -13,6 +12,10 @@ from rich.console import Console
 import preen.commands.release as release_mod
 from preen.checks.changelog import has_version_entry, unreleased_section_text
 from preen.commands.release import release_package
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
 
 
 @pytest.fixture(autouse=True)

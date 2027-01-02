@@ -1,10 +1,13 @@
 """Tests for the duplicate-code check, which runs jscpd."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.duplicates import DuplicateCodeCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # Literal sizes at the boundary, not offsets from the module's threshold: a
 # test sized from the constant follows any change to it and cannot catch one.

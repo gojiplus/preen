@@ -2,11 +2,14 @@
 
 import os
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.adopt import detect_package_name, mine_answers
 from preen.checks.ci_matrix import CIMatrixCheck
 from preen.checks.citation import CitationCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 CANON_SHIM = """\
 name: CI

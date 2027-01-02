@@ -1,10 +1,13 @@
 """Tests for the discoverability check."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.discoverability import DiscoverabilityCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 COMPLETE = """\
 [project]

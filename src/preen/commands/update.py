@@ -216,7 +216,7 @@ def _conflicted(repo: Path, status_lines: list[str]) -> list[Path]:
             continue
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
+        except OSError, UnicodeDecodeError:
             continue
         if has_conflict_markers(text):
             found.append(Path(rel))

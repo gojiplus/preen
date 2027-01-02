@@ -253,7 +253,7 @@ def inventory(path: str, source: str | bytes) -> list[InventoryEntry]:
     """
     try:
         tree = ast.parse(source)
-    except (SyntaxError, ValueError):
+    except SyntaxError, ValueError:
         return []
     found: list[InventoryEntry] = []
     params = frozenset(

@@ -13,13 +13,15 @@ import tempfile
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import tomlkit
 import yaml
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
-from tomlkit.items import Table
+
+if TYPE_CHECKING:
+    from tomlkit.items import Table
 
 CANON_TEMPLATE = "gh:gojiplus/py-canon"
 UV_BUILD_REQUIREMENT = "uv_build>=0.12.5,<0.15"
@@ -28,7 +30,6 @@ UV_BUILD_REQUIREMENT = "uv_build>=0.12.5,<0.15"
 CANON_TOOL_TOML = """
 [tool.ruff]
 line-length = 88
-target-version = "py311"
 
 [tool.ruff.lint]
 external = ["DOC"]
@@ -186,7 +187,7 @@ def _git(repo: Path, *args: str) -> str | None:
             timeout=10,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
     if result.returncode != 0:
         return None
@@ -906,6 +907,11 @@ def rewrite_pyproject(
     changes: list[str] = []
     preserved: list[str] = []
 
+    target_version = _ruff_target_version(doc)
+    if target_version:
+        canon["tool"]["ruff"]["target-version"] = target_version  # type: ignore[index]
+        changes.append(f"set Ruff target-version to {target_version!r}")
+
     tool = _ensure_table(doc, "tool")
     for section in ("ruff", "pyright", "pydoclint", "codespell"):
         canon_section = canon["tool"][section]  # type: ignore[index]
@@ -918,10 +924,6 @@ def rewrite_pyproject(
         else:
             changes.append(f"set [tool.{section}]")
         tool[section] = canon_section
-
-    target_version = _ruff_target_version(doc)
-    tool["ruff"]["target-version"] = target_version  # type: ignore[index]
-    changes.append(f"target-version = {target_version!r} (from requires-python floor)")
 
     # Point pyright at the actual package location (src/ vs flat layout)
     project = doc.get("project", {})
@@ -1253,7 +1255,7 @@ def _requires_python_floor(repo: Path) -> tuple[int, int] | None:
     try:
         with pyproject_path.open("rb") as f:
             data = tomllib.load(f)
-    except (OSError, tomllib.TOMLDecodeError):
+    except OSError, tomllib.TOMLDecodeError:
         return None
     requires = data.get("project", {}).get("requires-python", "")
     return _parse_requires_python_floor(requires)
@@ -1289,22 +1291,31 @@ def _parse_requires_python_floor(requires: str) -> tuple[int, int] | None:
     return max(floors) if floors else None
 
 
-def _ruff_target_version(doc: Any) -> str:
+def _ruff_target_version(doc: Any) -> str | None:
     """Derive ruff target-version from the repo's requires-python floor.
 
-    Falls back to the fleet floor (py311) when requires-python is absent
+    Falls back to the fleet floor when requires-python is absent
     or unparsable.
 
     Args:
         doc: Parsed tomlkit document for the target repo's pyproject.toml.
 
     Returns:
-        Ruff target-version string, e.g. "py312".
+        Ruff target, or None to leave an unbounded project unchanged.
     """
     requires = str(doc.get("project", {}).get("requires-python", ""))
     floor = _parse_requires_python_floor(requires)
     if floor is None:
-        return "py311"
+        from .checks.python_floor import STANDARD_FLOOR
+
+        if requires.strip():
+            try:
+                SpecifierSet(requires)
+            except InvalidSpecifier:
+                pass
+            else:
+                return None
+        floor = STANDARD_FLOOR
     return f"py{floor[0]}{floor[1]}"
 
 
@@ -1325,7 +1336,7 @@ def _assert_release_migratable(repo: Path) -> None:
         project = tomllib.loads(pyproject.read_text(encoding="utf-8")).get(
             "project", {}
         )
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+    except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
         return
     if not isinstance(project, dict) or "version" in project:
         # A malformed [project] is the metadata check's business.

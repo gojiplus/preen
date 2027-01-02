@@ -1,10 +1,13 @@
 """Tests for the project structure check."""
 
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.base import Severity
 from preen.checks.structure import StructureCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _git_init(repo: Path) -> None:
