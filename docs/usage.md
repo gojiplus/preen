@@ -47,8 +47,11 @@ rather than reported as a routine write. Rewrites
 `[tool.ruff]`, `[tool.pyright]`, `[tool.pydoclint]` in `pyproject.toml`
 to the standard — preserving repo-specific ruff ignore codes by merging
 them into the canon list, and deriving `target-version` from the repo's
-`requires-python` floor (falling back to py311) — and deletes legacy
+`requires-python` floor — and deletes legacy
 `[tool.black]`, `[tool.isort]`, `[tool.flake8]`, `[tool.mypy]` sections.
+
+If the requirement is missing or invalid, Preen uses `py314`. A valid
+requirement with no lower bound (such as `<4`) leaves the Ruff target alone.
 
 Dependency groups are brought to the template's shape: `test` holds pytest and
 pytest-cov, `dev` holds the lint toolchain plus

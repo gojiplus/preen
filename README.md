@@ -89,10 +89,13 @@ dependabot config (if absent), `docs/conf.py` (old one backed up),
 `.copier-answers.yml`, `py.typed`, plus `LICENSE` and `CITATION.cff` if
 missing. It rewrites the `[tool.ruff]` (preserving any repo-specific lint
 ignores already present, and setting `target-version` from the repo's own
-`requires-python` floor, falling back to `py311`), `[tool.pyright]`, and
+`requires-python` floor), `[tool.pyright]`, and
 `[tool.pydoclint]` sections to the standard with tomlkit (comments elsewhere
 survive) and deletes legacy `[tool.black]`, `[tool.isort]`, `[tool.flake8]`,
 and `[tool.mypy]` sections.
+
+If the requirement is missing or invalid, Preen uses `py314`. A valid
+requirement with no lower bound (such as `<4`) leaves the Ruff target alone.
 
 Pass `--release-migration` to also convert the build backend to the fleet's
 current `uv_build` series. The minimum is the latest tested release and the upper

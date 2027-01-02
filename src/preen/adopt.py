@@ -907,6 +907,11 @@ def rewrite_pyproject(
     changes: list[str] = []
     preserved: list[str] = []
 
+    target_version = _ruff_target_version(doc)
+    if target_version:
+        canon["tool"]["ruff"]["target-version"] = target_version  # type: ignore[index]
+        changes.append(f"set Ruff target-version to {target_version!r}")
+
     tool = _ensure_table(doc, "tool")
     for section in ("ruff", "pyright", "pydoclint", "codespell"):
         canon_section = canon["tool"][section]  # type: ignore[index]
@@ -919,10 +924,6 @@ def rewrite_pyproject(
         else:
             changes.append(f"set [tool.{section}]")
         tool[section] = canon_section
-
-    target_version = _ruff_target_version(doc)
-    tool["ruff"]["target-version"] = target_version  # type: ignore[index]
-    changes.append(f"target-version = {target_version!r} (from requires-python floor)")
 
     # Point pyright at the actual package location (src/ vs flat layout)
     project = doc.get("project", {})
@@ -1290,7 +1291,7 @@ def _parse_requires_python_floor(requires: str) -> tuple[int, int] | None:
     return max(floors) if floors else None
 
 
-def _ruff_target_version(doc: Any) -> str:
+def _ruff_target_version(doc: Any) -> str | None:
     """Derive ruff target-version from the repo's requires-python floor.
 
     Falls back to the fleet floor when requires-python is absent
@@ -1300,13 +1301,20 @@ def _ruff_target_version(doc: Any) -> str:
         doc: Parsed tomlkit document for the target repo's pyproject.toml.
 
     Returns:
-        Ruff target-version string, e.g. "py312".
+        Ruff target, or None to leave an unbounded project unchanged.
     """
     requires = str(doc.get("project", {}).get("requires-python", ""))
     floor = _parse_requires_python_floor(requires)
     if floor is None:
         from .checks.python_floor import STANDARD_FLOOR
 
+        if requires.strip():
+            try:
+                SpecifierSet(requires)
+            except InvalidSpecifier:
+                pass
+            else:
+                return None
         floor = STANDARD_FLOOR
     return f"py{floor[0]}{floor[1]}"
 
