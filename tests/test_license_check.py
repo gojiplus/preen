@@ -1,10 +1,13 @@
 """Tests for the PEP 639 `license` check and its `preen fix license` fixer."""
 
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.base import Impact
 from preen.checks.license import LicenseCheck, _tokenize_spdx
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 MODERN_PYPROJECT = """\
 [project]

@@ -1,12 +1,15 @@
 """CLI wrapper for the adoption flow: retrofit a repo onto py-canon."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import typer
 from rich.console import Console
 from rich.markup import escape
 
 from ..adopt import AdoptionReport, adopt_repo
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def run_adopt(

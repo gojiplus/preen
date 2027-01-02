@@ -2,7 +2,7 @@
 
 import io
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import rich.prompt
@@ -12,6 +12,9 @@ from rich.console import Console
 import preen.commands.release as release_mod
 from preen.checks.base import CheckResult, Impact, Issue, Severity
 from preen.commands.release import release_package
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 @pytest.fixture(autouse=True)

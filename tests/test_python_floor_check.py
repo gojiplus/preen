@@ -31,15 +31,15 @@ def test_a_floor_below_the_standard_is_flagged(tmp_path):
     result = PythonFloorCheck(_repo(tmp_path, ">=3.12")).run()
     assert not result.passed
     assert ">=3.12" in result.issues[0].description
-    assert ">=3.13" in result.issues[0].description
+    assert ">=3.14" in result.issues[0].description
 
 
 def test_a_floor_at_the_standard_passes(tmp_path):
-    assert PythonFloorCheck(_repo(tmp_path, ">=3.13")).run().passed
+    assert PythonFloorCheck(_repo(tmp_path, ">=3.14")).run().passed
 
 
 def test_a_floor_above_the_standard_passes(tmp_path):
-    assert PythonFloorCheck(_repo(tmp_path, ">=3.14")).run().passed
+    assert PythonFloorCheck(_repo(tmp_path, ">=3.15")).run().passed
 
 
 def test_the_retired_opt_out_no_longer_silences_it(tmp_path):
@@ -162,7 +162,7 @@ def test_a_project_that_is_not_a_table_is_passed_over(tmp_path, project):
 
 @pytest.mark.parametrize(
     ("spec", "flagged"),
-    [(">=3.10", True), (">=3.12", True), (">=3.13", False), (">=3.12,!=3.12.*", False)],
+    [(">=3.10", True), (">=3.13", True), (">=3.14", False), (">=3.13,!=3.13.*", False)],
 )
 def test_migration_todo_uses_the_same_floor_as_the_check(tmp_path, spec, flagged):
     # adopt said "below the fleet standard (>=3.11)" while python-floor failed
@@ -173,4 +173,4 @@ def test_migration_todo_uses_the_same_floor_as_the_check(tmp_path, spec, flagged
     todos = [t for t in build_todos(tmp_path, "x") if "requires-python floor" in t]
     assert bool(todos) is flagged
     if flagged:
-        assert "(>=3.13)" in todos[0]
+        assert "(>=3.14)" in todos[0]

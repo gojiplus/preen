@@ -1,11 +1,14 @@
 """Tests for the check runner: skip/only filtering and result aggregation."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.base import Check, CheckResult, Issue, Severity
 from preen.checks.runner import run_checks
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class _PassingCheck(Check):

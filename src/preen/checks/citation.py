@@ -48,7 +48,7 @@ def _tag_date(project_dir: Path, version: str) -> str | None:
                 timeout=10,
                 check=False,
             )
-        except (OSError, subprocess.TimeoutExpired):
+        except OSError, subprocess.TimeoutExpired:
             return None
         if result.returncode == 0 and result.stdout.strip():
             return result.stdout.strip()

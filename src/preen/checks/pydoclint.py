@@ -103,7 +103,7 @@ class PydoclintCheck(Check):
         try:
             with pyproject.open("rb") as fh:
                 return "pydoclint" in tomllib.load(fh).get("tool", {})
-        except (tomllib.TOMLDecodeError, OSError):
+        except tomllib.TOMLDecodeError, OSError:
             # An unreadable pyproject is someone else's finding to report; here
             # it just means fall back to the default style.
             return False

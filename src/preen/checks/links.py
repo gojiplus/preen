@@ -49,7 +49,7 @@ def _has_link_ignore(project_dir: Path) -> bool:
         return False
     try:
         data = tomllib.loads(pyproject.read_text())
-    except (tomllib.TOMLDecodeError, OSError):
+    except tomllib.TOMLDecodeError, OSError:
         return False
     return "link_ignore" in data.get("tool", {}).get("preen", {})
 

@@ -7,11 +7,14 @@ and a missing ``license-files`` declaration when a license file exists.
 
 import re
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import tomlkit
 
 from .base import Check, CheckResult, Fix, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # A small allowlist of common OSI-approved SPDX identifiers. Not a full SPDX
 # database -- unknown identifiers are only flagged as advisory, not failed.

@@ -1,10 +1,13 @@
 """Tests for the deptry-backed dependency check."""
 
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.base import Severity
 from preen.checks.deps import DepsCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _completed(

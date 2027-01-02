@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2027-01-02
+
+### Changed
+
+- Preen requires Python 3.14 or newer. The `python-floor` check and
+  `preen adopt` now flag projects that allow Python 3.13 or earlier.
+  CI tests Python 3.14 and 3.15.
+
 ### Fixed
 
 - `removed-tests` reads `Removed-test:` trailers from a GitHub squash merge,

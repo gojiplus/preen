@@ -2,12 +2,15 @@
 
 import subprocess
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.adopt import CANON_TOOL_TOML, rewrite_pyproject
 from preen.checks.codespell import CodespellCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # Derived rather than duplicated, so extending the standard's rule set does
 # not mean restating it in every assertion here.

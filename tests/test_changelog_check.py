@@ -1,11 +1,14 @@
 """Tests for the `changelog` check (Keep a Changelog conformance)."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.base import Impact
 from preen.checks.changelog import ChangelogCheck, has_version_entry, heading_version
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 KEEP_A_CHANGELOG = """\
 # Changelog

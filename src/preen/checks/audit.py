@@ -123,7 +123,7 @@ def _extras_selections(project_dir: Path) -> tuple[list[list[str]], bool]:
     try:
         with (project_dir / "pyproject.toml").open("rb") as f:
             data = tomllib.load(f)
-    except (OSError, tomllib.TOMLDecodeError):
+    except OSError, tomllib.TOMLDecodeError:
         data = {}
     extras = data.get("project", {}).get("optional-dependencies", {})
     groups = data.get("dependency-groups", {})
@@ -319,7 +319,7 @@ class AuditCheck(Check):
                     cwd=self.project_dir,
                     timeout=TIMEOUT_SECONDS,
                 )
-            except (subprocess.SubprocessError, OSError):
+            except subprocess.SubprocessError, OSError:
                 return None
 
         # 0: no vulnerabilities. 1: vulnerabilities found (with valid JSON on
@@ -363,7 +363,7 @@ class AuditCheck(Check):
                 timeout=TIMEOUT_SECONDS,
             )
             return [bundled_tool("pip-audit")]
-        except (subprocess.SubprocessError, OSError):
+        except subprocess.SubprocessError, OSError:
             pass
 
         try:
@@ -375,7 +375,7 @@ class AuditCheck(Check):
                 timeout=TIMEOUT_SECONDS,
             )
             return ["uvx", "pip-audit"]
-        except (subprocess.SubprocessError, OSError):
+        except subprocess.SubprocessError, OSError:
             return None
 
     def _issues_from_dependencies(

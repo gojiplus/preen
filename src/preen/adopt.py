@@ -13,13 +13,15 @@ import tempfile
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import tomlkit
 import yaml
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
-from tomlkit.items import Table
+
+if TYPE_CHECKING:
+    from tomlkit.items import Table
 
 CANON_TEMPLATE = "gh:gojiplus/py-canon"
 UV_BUILD_REQUIREMENT = "uv_build>=0.12.5,<0.15"
@@ -186,7 +188,7 @@ def _git(repo: Path, *args: str) -> str | None:
             timeout=10,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
     if result.returncode != 0:
         return None
@@ -1253,7 +1255,7 @@ def _requires_python_floor(repo: Path) -> tuple[int, int] | None:
     try:
         with pyproject_path.open("rb") as f:
             data = tomllib.load(f)
-    except (OSError, tomllib.TOMLDecodeError):
+    except OSError, tomllib.TOMLDecodeError:
         return None
     requires = data.get("project", {}).get("requires-python", "")
     return _parse_requires_python_floor(requires)
@@ -1325,7 +1327,7 @@ def _assert_release_migratable(repo: Path) -> None:
         project = tomllib.loads(pyproject.read_text(encoding="utf-8")).get(
             "project", {}
         )
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+    except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
         return
     if not isinstance(project, dict) or "version" in project:
         # A malformed [project] is the metadata check's business.

@@ -12,9 +12,9 @@ import re
 import subprocess
 import tempfile
 import tomllib
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import typer
 from packaging.version import InvalidVersion, Version
@@ -29,6 +29,9 @@ from ..checks.changelog import (
 )
 from ..config import PreenConfig
 from ..interactive import InteractiveReleaseWorkflow
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def _git(project_dir: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -87,7 +90,7 @@ def _remote_tag_exists(project_dir: Path, tag: str) -> bool:
             timeout=15,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return False
     if result.returncode != 0:
         return False
@@ -128,7 +131,7 @@ def _plugin_manifest_bump(project_dir: Path, version: str) -> VersionedFile | No
         return None
     try:
         data = json.loads(manifest.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except OSError, json.JSONDecodeError:
         return None
     if not isinstance(data, dict) or "version" not in data:
         return None
@@ -380,7 +383,7 @@ def _run_tool(argv: list[str], project_dir: Path) -> subprocess.CompletedProcess
             timeout=300,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return None
 
 

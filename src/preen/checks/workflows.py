@@ -148,7 +148,7 @@ def _uses_furo(path: Path) -> bool:
     """Check the theme without executing conf.py."""
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (OSError, SyntaxError, UnicodeError):
+    except OSError, SyntaxError, UnicodeError:
         return False
     names: set[str] = set()
     configured = False
@@ -274,7 +274,7 @@ class WorkflowsCheck(Check):
                 document = load_workflow(
                     (self.project_dir / path).read_text(encoding="utf-8")
                 )
-            except (OSError, UnicodeError):
+            except OSError, UnicodeError:
                 document = None
             if not _active_caller(
                 document or {}, name, require_pages=config.require_pages

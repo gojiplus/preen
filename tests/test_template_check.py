@@ -1,10 +1,13 @@
 """Tests for the template adoption/drift check."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks import template as template_mod
 from preen.checks.base import Impact, Severity
 from preen.checks.template import TemplateCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def test_missing_answers_file_is_critical(tmp_path: Path) -> None:

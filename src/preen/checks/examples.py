@@ -34,10 +34,13 @@ import subprocess
 import tempfile
 import textwrap
 import time
-from collections.abc import Iterable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 #: A list item's marker and the space after it: the item's content starts
 #: past it, and a fence may be indented three spaces past that.
@@ -750,7 +753,7 @@ def _defined_names(
         return None
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
-    except (OSError, SyntaxError, UnicodeDecodeError):
+    except OSError, SyntaxError, UnicodeDecodeError:
         return None
 
     names: set[str] = set()

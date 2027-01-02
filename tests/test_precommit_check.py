@@ -1,9 +1,12 @@
 """Tests for the pre-commit config check."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from preen.checks.base import Impact, Severity
 from preen.checks.precommit import PreCommitCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 VALID = """repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit

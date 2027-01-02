@@ -184,7 +184,7 @@ class MetadataCheck(Check):
         try:
             with pyproject_path.open("rb") as f:
                 return tomllib.load(f)
-        except (OSError, tomllib.TOMLDecodeError):
+        except OSError, tomllib.TOMLDecodeError:
             return {}
 
     def _check_requires_python(self, data: dict[str, Any]) -> list[Issue]:

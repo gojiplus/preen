@@ -1,7 +1,7 @@
 """Tests for the build/artifact gate and the version-bearing-file bumps."""
 
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import preen.commands.release as release_mod
 from preen.commands.release import (
@@ -10,6 +10,9 @@ from preen.commands.release import (
     _citation_bump,
     _version_bumps,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 PYPROJECT = """\
 [project]

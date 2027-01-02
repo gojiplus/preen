@@ -221,7 +221,7 @@ def _allowed_lines(source: bytes) -> set[int]:
         for tok in tokenize.tokenize(io.BytesIO(source).readline):
             if tok.type == tokenize.COMMENT and ALLOW_COMMENT in tok.string:
                 lines.add(tok.start[0])
-    except (tokenize.TokenError, SyntaxError):
+    except tokenize.TokenError, SyntaxError:
         pass
     return lines
 
@@ -243,7 +243,7 @@ def find_skip_on_error(source: str | bytes) -> list[tuple[int, bool]]:
     raw = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     try:
         tree = ast.parse(raw)
-    except (SyntaxError, ValueError):
+    except SyntaxError, ValueError:
         return []
     allowed = _allowed_lines(raw)
     module_scope = _skip_names(tree.body)

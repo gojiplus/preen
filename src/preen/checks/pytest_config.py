@@ -206,7 +206,7 @@ class PytestConfigCheck(Check):
         try:
             with pyproject.open("rb") as handle:
                 data = tomllib.load(handle)
-        except (OSError, tomllib.TOMLDecodeError):
+        except OSError, tomllib.TOMLDecodeError:
             return None, False
 
         pytest_table = data.get("tool", {}).get("pytest")

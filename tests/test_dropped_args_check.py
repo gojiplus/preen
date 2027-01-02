@@ -5,11 +5,14 @@ are reductions of real defects, all of which passed their own test suites,
 CI, ruff and pyright.
 """
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.dropped_args import DroppedArgsCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _run(tmp_path: Path, **files: str) -> list[str]:

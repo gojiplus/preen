@@ -1,10 +1,13 @@
 """Circular dependency check using a simple Python implementation."""
 
 import ast
-from collections.abc import Iterable, Iterator
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
+    from pathlib import Path
 
 
 def _is_type_checking(test: ast.expr) -> bool:

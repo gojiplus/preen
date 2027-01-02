@@ -22,5 +22,5 @@ jobs:
       run-lower-bounds: true
       wheel-import: preen
       coverage-floor: 70
-      python-versions: '["3.13", "3.14"]'
+      python-versions: '["3.14", "3.15"]'
       run-preen: true

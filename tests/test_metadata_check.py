@@ -1,10 +1,13 @@
 """Tests for the metadata check: requires-python cap and py.typed."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.metadata import MetadataCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _write_pyproject(

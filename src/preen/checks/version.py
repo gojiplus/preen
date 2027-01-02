@@ -8,9 +8,12 @@ the tree.
 
 import re
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 _LITERAL_VERSION = re.compile(
     r"""^\s*__version__\s*=\s*["']\d+[^"']*["']""", re.MULTILINE
@@ -44,7 +47,7 @@ def static_pyproject_version(project_dir: Path) -> str | None:
     try:
         with pyproject_path.open("rb") as handle:
             data = tomllib.load(handle)
-    except (OSError, tomllib.TOMLDecodeError):
+    except OSError, tomllib.TOMLDecodeError:
         return None
     version = data.get("project", {}).get("version")
     return str(version) if version is not None else None
@@ -113,7 +116,7 @@ class VersionCheck(Check):
         for file_path in self._iter_files(("src/**/*.py", "*.py", "**/__init__.py")):
             try:
                 content = file_path.read_text(encoding="utf-8")
-            except (UnicodeDecodeError, OSError):
+            except UnicodeDecodeError, OSError:
                 continue
             if "importlib.metadata" in content:
                 # The sanctioned pattern: version("pkg") with a literal
@@ -155,7 +158,7 @@ class VersionCheck(Check):
                 continue
             try:
                 content = file_path.read_text(encoding="utf-8")
-            except (UnicodeDecodeError, OSError):
+            except UnicodeDecodeError, OSError:
                 continue
             for match in pattern.finditer(content):
                 line_num = content[: match.start()].count("\n") + 1

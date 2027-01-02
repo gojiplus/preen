@@ -3,11 +3,14 @@
 import ast
 import re
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pathspec
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 TABULAR_SUFFIXES = (
     ".csv",
@@ -71,7 +74,7 @@ class RuntimeAssetsCheck(Check):
             project = tomllib.loads(pyproject.read_text(encoding="utf-8")).get(
                 "project", {}
             )
-        except (OSError, tomllib.TOMLDecodeError):
+        except OSError, tomllib.TOMLDecodeError:
             return []
         # An explicit module-name wins: a repo whose import package does not
         # match its normalized distribution name would otherwise resolve to no
@@ -93,7 +96,7 @@ class RuntimeAssetsCheck(Check):
             return {}
         try:
             data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-        except (OSError, tomllib.TOMLDecodeError):
+        except OSError, tomllib.TOMLDecodeError:
             return {}
         table = data.get("tool", {}).get("uv", {}).get("build-backend", {})
         return table if isinstance(table, dict) else {}
@@ -123,7 +126,7 @@ class RuntimeAssetsCheck(Check):
             return None
         try:
             return pathspec.PathSpec.from_lines("gitignore", patterns)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             # An uninterpretable pattern must not quietly widen the exclusion:
             # fall back to treating nothing as excluded, so findings stay
             # critical rather than being downgraded on a guess.

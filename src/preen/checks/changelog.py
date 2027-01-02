@@ -7,11 +7,14 @@ whether a release has a changelog entry.
 """
 
 import re
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from packaging.version import InvalidVersion, Version
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # A level-2 markdown heading, e.g. "## [Unreleased]" or "## 1.2.3 (2026-01-01)".
 _HEADING_RE = re.compile(r"^##\s+(.*?)\s*$")

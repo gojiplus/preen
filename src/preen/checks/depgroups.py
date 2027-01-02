@@ -7,9 +7,12 @@ missing or dev-less `[dependency-groups]` section.
 
 import re
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .base import Check, CheckResult, Impact, Issue, Severity
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # Extra names that indicate dev-type dependencies rather than a real
 # optional feature. Matched case-insensitively (and normalized like PEP 685

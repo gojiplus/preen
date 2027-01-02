@@ -1,12 +1,15 @@
 """Tests for the strict-pytest-configuration check (sp-repo-review PP301-309)."""
 
 import tomllib
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.base import Impact
 from preen.checks.pytest_config import PytestConfigCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 STRICT = """\
 [project]

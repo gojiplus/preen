@@ -153,9 +153,9 @@ one may have no tests to configure.
 ### `python-floor`
 
 `requires-python` admits nothing older than the floor the fleet standard
-declares, currently 3.13. The whole specifier decides: `>3.11` still admits
-3.11.1 and `~=3.12` admits 3.12, so both are flagged, while `>=3.11,>=3.13`
-has an effective floor of 3.13 and passes.
+declares, currently 3.14. The whole specifier decides: `>3.11` still admits
+3.11.1 and `~=3.12` admits 3.12, so both are flagged, while `>=3.11,>=3.14`
+has an effective floor of 3.14 and passes.
 
 A floor below the standard is an error, so `preen check --strict` fails on it.
 It runs for every repo. It was opt-in during the migration, and the repos that

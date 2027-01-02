@@ -1,11 +1,14 @@
 """Tests for the PEP 735 `depgroups` check."""
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from preen.checks.base import Impact
 from preen.checks.depgroups import DepgroupsCheck
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 MODERN_PYPROJECT = """\
 [project]
