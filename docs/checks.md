@@ -40,8 +40,10 @@ reference does not count and a YAML alias does.
 
 For py-canon packages, Preen looks for a scheduled link check that also
 runs on push, a docs job on push with deployment enabled, and a Sphinx
-configuration that calls the shared configuration function or sets
-`html_theme = "furo"`. These checks read files. They cannot evaluate
+configuration that calls `py_canon.sphinx.configure(globals())` and keeps
+Furo. Import aliases and a variable bound to `globals()` are supported.
+Setting `html_theme = "furo"` alone misses shared settings such as page
+metadata. Add package-specific settings after the call. These checks read files. They cannot evaluate
 arbitrary GitHub expressions or verify that Pages is live. Open the
 published site after enabling Pages and check its links. A missing or
 incomplete link check is info and does not fail.

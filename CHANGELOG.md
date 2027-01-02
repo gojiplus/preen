@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.17.1] - 2027-01-02
+
+### Fixed
+
+- Require adopted packages to call the shared Sphinx configuration on their
+  module namespace. A local Furo theme alone previously passed the workflow check.
+
 ## [0.17.0] - 2027-01-02
 
 ### Changed

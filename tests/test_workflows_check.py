@@ -246,7 +246,7 @@ jobs:
     assert [i.impact for i in result.issues] == [Impact.INFORMATIONAL]
     _workflow(tmp_path, "link-check.yml", links)
     conf.write_text('html_theme = "furo"')
-    assert check.run().passed
+    assert not check.run().passed
     conf.write_text('# html_theme = "furo"')
     assert not check.run().passed
 
@@ -271,8 +271,21 @@ jobs:
         "import py_canon.sphinx; py_canon.sphinx.configure(globals())",
         "from py_canon import sphinx; sphinx.configure(globals())",
         "import py_canon.sphinx as shared; shared.configure(globals())",
-        'html_theme: str = "furo"',
+        "from py_canon.sphinx import configure as conf; ns = globals(); conf(ns)",
+        'from py_canon.sphinx import configure; configure(globals(), html_title="A")',
     ):
         conf.write_text(source)
         issues = WorkflowsCheck(tmp_path).run().issues
         assert [i.file.name for i in issues if i.file] == ["link-check.yml"]
+    for source in (
+        'html_theme: str = "furo"',
+        "from py_canon.sphinx import configure",
+        "from py_canon.sphinx import configure; configure({})",
+        "from py_canon.sphinx import configure; ns = {}; configure(ns)",
+        'from py_canon.sphinx import configure as c; c(globals(), html_theme="basic")',
+        'from py_canon.sphinx import configure as c; c(globals()); html_theme="basic"',
+    ):
+        conf.write_text(source)
+        result = WorkflowsCheck(tmp_path).run()
+        assert not result.passed, source
+        assert any(i.file == Path("docsrc/conf.py") for i in result.issues)
