@@ -405,7 +405,7 @@ def test_target_version_falls_back_without_requires_python(tmp_path: Path) -> No
     repo = _write_pyproject_with_requires(tmp_path, None)
     rewrite_pyproject(repo)
     data = _load(repo)
-    assert data["tool"]["ruff"]["target-version"] == "py311"
+    assert data["tool"]["ruff"]["target-version"] == "py314"
 
 
 def test_target_version_uses_actual_floor_below_fleet_standard(tmp_path: Path) -> None:

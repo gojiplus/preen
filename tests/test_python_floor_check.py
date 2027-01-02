@@ -162,7 +162,14 @@ def test_a_project_that_is_not_a_table_is_passed_over(tmp_path, project):
 
 @pytest.mark.parametrize(
     ("spec", "flagged"),
-    [(">=3.10", True), (">=3.13", True), (">=3.14", False), (">=3.13,!=3.13.*", False)],
+    [
+        (">=3.10", True),
+        (">=3.12", True),
+        (">=3.12,!=3.12.*", True),
+        (">=3.13", True),
+        (">=3.14", False),
+        (">=3.13,!=3.13.*", False),
+    ],
 )
 def test_migration_todo_uses_the_same_floor_as_the_check(tmp_path, spec, flagged):
     # adopt said "below the fleet standard (>=3.11)" while python-floor failed

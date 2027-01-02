@@ -30,7 +30,6 @@ UV_BUILD_REQUIREMENT = "uv_build>=0.12.5,<0.15"
 CANON_TOOL_TOML = """
 [tool.ruff]
 line-length = 88
-target-version = "py311"
 
 [tool.ruff.lint]
 external = ["DOC"]
@@ -1294,7 +1293,7 @@ def _parse_requires_python_floor(requires: str) -> tuple[int, int] | None:
 def _ruff_target_version(doc: Any) -> str:
     """Derive ruff target-version from the repo's requires-python floor.
 
-    Falls back to the fleet floor (py311) when requires-python is absent
+    Falls back to the fleet floor when requires-python is absent
     or unparsable.
 
     Args:
@@ -1306,7 +1305,9 @@ def _ruff_target_version(doc: Any) -> str:
     requires = str(doc.get("project", {}).get("requires-python", ""))
     floor = _parse_requires_python_floor(requires)
     if floor is None:
-        return "py311"
+        from .checks.python_floor import STANDARD_FLOOR
+
+        floor = STANDARD_FLOOR
     return f"py{floor[0]}{floor[1]}"
 
 

@@ -16,6 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- When a project omits its Python requirement or Preen cannot parse it,
+  `preen adopt` now uses Python 3.14 as the Ruff target.
+
 - `removed-tests` reads `Removed-test:` trailers from a GitHub squash merge,
   which moves them away from the end of the message. A pull request that
   passed could fail on `main` once merged.
