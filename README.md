@@ -108,7 +108,7 @@ latest `v*` tag.
 
 `preen check` runs: `template` (copier adoption + drift against the latest
 py-canon tag), `workflows` (the four canon workflows are callers of the
-reusable workflows, with checks for Pages, Furo and scheduled links), `ruff`, `tests`, `citation`,
+reusable workflows, with checks for Pages, shared Sphinx settings, Furo and scheduled links), `ruff`, `tests`, `citation`,
 `changelog` (Keep a Changelog structure), `deps` (deptry), `deptree`
 (circular imports), `depgroups` (PEP 735 dependency-groups usage),
 `dropped-args` (a parameter a caller accepts but never forwards),

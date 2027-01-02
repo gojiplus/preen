@@ -144,14 +144,16 @@ def _active_caller(document: dict, name: str, *, require_pages: bool) -> bool:
     return False
 
 
-def _uses_furo(path: Path) -> bool:
-    """Check the theme without executing conf.py."""
+def _uses_canon_sphinx(path: Path) -> bool:
+    """Check for shared configuration of the Sphinx module without executing it."""
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"))
     except OSError, SyntaxError, UnicodeError:
         return False
     names: set[str] = set()
+    namespaces = {"globals()"}
     configured = False
+    furo = False
     for node in tree.body:
         if isinstance(node, ast.ImportFrom):
             for alias in node.names:
@@ -165,15 +167,35 @@ def _uses_furo(path: Path) -> bool:
                 if alias.name == "py_canon.sphinx":
                     names.add(f"{alias.asname or alias.name}.configure")
         elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
-            if ast.unparse(node.value.func) in names:
+            call = node.value
+            keywords = {kw.arg: kw.value for kw in call.keywords}
+            target = call.args[0] if call.args else keywords.get("namespace")
+            if (
+                ast.unparse(call.func) in names
+                and target is not None
+                and ast.unparse(target) in namespaces
+            ):
                 configured = True
+                theme = keywords.get("html_theme")
+                furo = theme is None or (
+                    isinstance(theme, ast.Constant) and theme.value == "furo"
+                )
         elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            if any(isinstance(t, ast.Name) and t.id == "html_theme" for t in targets):
-                configured = (
-                    isinstance(node.value, ast.Constant) and node.value.value == "furo"
-                )
-    return configured
+            for name in targets:
+                if not isinstance(name, ast.Name):
+                    continue
+                names.discard(name.id)
+                if ast.unparse(node.value) in namespaces:
+                    namespaces.add(name.id)
+                else:
+                    namespaces.discard(name.id)
+                if name.id == "html_theme":
+                    furo = (
+                        isinstance(node.value, ast.Constant)
+                        and node.value.value == "furo"
+                    )
+    return configured and furo
 
 
 class WorkflowsCheck(Check):
@@ -295,7 +317,7 @@ class WorkflowsCheck(Check):
         if (
             directory.is_absolute()
             or ".." in directory.parts
-            or not _uses_furo(self.project_dir / conf)
+            or not _uses_canon_sphinx(self.project_dir / conf)
         ):
             issues.append(
                 Issue(
@@ -303,7 +325,10 @@ class WorkflowsCheck(Check):
                     severity=Severity.WARNING,
                     impact=Impact.IMPORTANT,
                     file=conf,
-                    description=("Configure Furo via py_canon.sphinx or html_theme."),
+                    description=(
+                        "Call py_canon.sphinx.configure(globals()) and retain Furo. "
+                        "Setting html_theme alone omits the shared settings."
+                    ),
                 )
             )
         return issues
